@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CompTIA A+ Core 1 (220-1201) – VoIP PBQ Simulation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-dark: #0f1117;
+    --bg-panel: #161b27;
+    --bg-card: #1c2336;
+    --bg-hover: #232d45;
+    --accent-gold: #f5a623;
+    --accent-blue: #4a90e2;
+    --accent-green: #27ae60;
+    --accent-red: #e74c3c;
+    --accent-orange: #e67e22;
+    --text-primary: #e8eaf0;
+    --text-secondary: #8b93a8;
+    --text-muted: #5a6278;
+    --border: #2a3350;
+    --border-light: #354060;
+    --selected-bg: #1a3a5c;
+    --selected-border: #4a90e2;
+    --correct-bg: #0d2e1a;
+    --correct-border: #27ae60;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* TOP BAR */
+  .top-bar {
+    background: #0a0d14;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+  .top-bar-left { display: flex; align-items: center; gap: 14px; }
+  .comptia-badge {
+    background: var(--accent-gold);
+    color: #000;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+  .top-bar-title { font-weight: 600; font-size: 15px; color: var(--text-primary); }
+  .top-bar-right { font-size: 12px; color: var(--accent-gold); font-weight: 600; text-align: right; }
+  .top-bar-right span { display: block; color: var(--text-secondary); font-weight: 400; font-size: 11px; }
+
+  /* QUESTION META */
+  .question-meta {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .meta-tag { color: var(--text-secondary); }
+  .meta-tag strong { color: var(--text-primary); }
+  .meta-divider { color: var(--border-light); }
+
+  /* MAIN LAYOUT */
+  .main-layout {
+    display: flex;
+    height: calc(100vh - 97px);
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .sidebar-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .question-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .question-sub { font-size: 11px; color: var(--text-muted); }
+  .scenario-box {
+    margin: 12px 16px;
+    background: #1a2540;
+    border: 1px solid #2e3f6a;
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+  .scenario-box strong { color: var(--text-primary); }
+  .instructions-section { padding: 0 16px 16px; }
+  .instructions-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+  }
+  .instructions-list { list-style: none; }
+  .instructions-list li {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .instructions-list li .num {
+    background: var(--border-light);
+    color: var(--text-primary);
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* CONTENT AREA */
+  .content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  /* TABS */
+  .tabs-bar {
+    background: #131825;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 20px;
+    flex-shrink: 0;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+  }
+  .tab-btn:hover { color: var(--text-primary); }
+  .tab-btn.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent-blue);
+  }
+
+  /* TAB CONTENT */
+  .tab-content { display: none; flex: 1; overflow-y: auto; padding: 20px 24px 24px; }
+  .tab-content.active { display: block; }
+
+  /* ═══════════════════════════════
+     PART 1 — TERMINAL
+  ═══════════════════════════════ */
+  .part1-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  /* Terminal card wrapper */
+  .terminal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .terminal-card-header {
+    background: #0d1120;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .terminal-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-left: 4px;
+    flex: 1;
+  }
+  .terminal-hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Scrollable output area */
+  .terminal-output {
+    background: #080b12;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #9ec8a0;
+    padding: 12px 14px 4px;
+    min-height: 160px;
+    max-height: 260px;
+    overflow-y: auto;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    word-break: break-all;
+    flex: 1;
+  }
+  .terminal-output::-webkit-scrollbar { width: 4px; }
+  .terminal-output::-webkit-scrollbar-thumb { background: #2a3350; }
+
+  .t-prompt { color: #5a8fe0; }
+  .t-cmd    { color: #e0d875; }
+  .t-out    { color: #9ec8a0; }
+  .t-key    { color: #8ba8d0; }
+  .t-val    { color: #f0c060; }
+  .t-err    { color: #e07070; }
+  .t-ok     { color: #5dca8a; }
+  .t-dim    { color: #4a5a70; }
+
+  /* Input row */
+  .terminal-input-row {
+    background: #080b12;
+    border-top: 1px solid #1a2540;
+    display: flex;
+    align-items: center;
+    padding: 6px 14px 8px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .terminal-input-prompt {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #5a8fe0;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .terminal-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #e0d875;
+    caret-color: #e0d875;
+    flex: 1;
+    min-width: 0;
+  }
+  .terminal-input::placeholder { color: #2a3a50; }
+
+  /* VoIP stats card */
+  .voip-stats-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .voip-stats-header {
+    background: #0d1120;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .voip-stats-title { font-size: 12px; font-weight: 600; color: var(--accent-blue); letter-spacing: 0.5px; }
+  .status-pill {
+    font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px; letter-spacing: 0.5px;
+  }
+  .status-pill.warning { background: #3a2800; color: var(--accent-gold); border: 1px solid #5a4000; }
+  .status-pill.ok      { background: #0a2a14; color: #27ae60; border: 1px solid #1a5a2a; }
+  .voip-stats-body { padding: 14px 16px; }
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-name { color: var(--text-secondary); }
+  .stat-value { font-family: 'IBM Plex Mono', monospace; font-weight: 600; }
+  .stat-value.bad  { color: var(--accent-red); }
+  .stat-value.warn { color: var(--accent-gold); }
+  .stat-value.good { color: var(--accent-green); }
+
+  /* Question blocks */
+  .question-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+  .question-block-header {
+    background: #0d1a2e;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.5;
+  }
+  .question-block-header em { color: var(--accent-gold); font-style: normal; font-weight: 700; }
+  .options-list { padding: 8px 0; }
+  .option-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 18px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .option-item:hover { background: var(--bg-hover); }
+  .option-item.selected  { background: var(--selected-bg); border-left: 3px solid var(--selected-border); padding-left: 15px; }
+  .option-item.correct   { background: var(--correct-bg);  border-left: 3px solid var(--correct-border); padding-left: 15px; }
+  .option-item.incorrect { background: #2e0d0d; border-left: 3px solid var(--accent-red); padding-left: 15px; }
+  .option-radio {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border-light);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.15s;
+  }
+  .option-item.selected  .option-radio { border-color: var(--accent-blue); }
+  .option-item.selected  .option-radio::after { content:''; width:8px; height:8px; background:var(--accent-blue); border-radius:50%; }
+  .option-item.correct   .option-radio { border-color: var(--accent-green); }
+  .option-item.correct   .option-radio::after { content:''; width:8px; height:8px; background:var(--accent-green); border-radius:50%; }
+  .option-item.incorrect .option-radio { border-color: var(--accent-red); }
+  .option-text { font-size: 13px; color: var(--text-primary); }
+
+  .feedback-banner {
+    margin: 0 18px 14px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    display: none;
+  }
+  .feedback-banner.correct-fb   { background:#0a2518; border:1px solid #1e6040; color:#5dca8a; }
+  .feedback-banner.incorrect-fb { background:#2a0d0d; border:1px solid #6a1a1a; color:#e07070; }
+  .feedback-banner.show { display: block; }
+  .feedback-title { font-weight: 700; margin-bottom: 6px; font-size: 13px; }
+
+  /* ═══════════════════════════════
+     PART 2 — TABLES & EXPLANATIONS
+  ═══════════════════════════════ */
+  .part2-intro {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+  .part2-intro strong { color: var(--text-primary); }
+
+  .site-section { margin-bottom: 28px; }
+  .site-title {
+    font-size: 13px; font-weight: 700;
+    color: var(--accent-blue);
+    letter-spacing: 0.8px; text-transform: uppercase;
+    margin-bottom: 10px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table.config-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  table.config-table thead tr { background: #0d1120; border-bottom: 2px solid var(--border-light); }
+  table.config-table th {
+    padding: 10px 14px; text-align: left;
+    font-weight: 600; color: var(--text-secondary);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  table.config-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+    vertical-align: middle;
+  }
+  table.config-table tr:last-child td { border-bottom: none; }
+  table.config-table tr.editable-row td { background: #1a2540; }
+  table.config-table tr.editable-row td:first-child { color: var(--accent-gold); font-weight: 600; }
+
+  .config-select {
+    background: #0d1525;
+    border: 1px solid var(--border-light);
+    border-radius: 5px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 5px 28px 5px 10px;
+    cursor: pointer;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b93a8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+  }
+  .config-select:hover { border-color: var(--accent-blue); }
+  .config-select:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 2px rgba(74,144,226,0.15); }
+  .config-select.set { border-color: #2e5080; color: #7ec0e8; }
+
+  /* Field explanation box — appears below each dropdown when changed */
+  .field-explain {
+    margin-top: 5px;
+    padding: 7px 10px;
+    background: #0d1e38;
+    border: 1px solid #1e3a6a;
+    border-radius: 5px;
+    font-size: 11.5px;
+    color: #7eb8e8;
+    line-height: 1.55;
+    display: none;
+  }
+  .field-explain.show { display: block; }
+  .field-explain strong { color: #a8d0f0; }
+  .field-explain.correct-explain { background: #0a2518; border-color: #1e6040; color: #5dca8a; }
+  .field-explain.correct-explain strong { color: #7eeaaa; }
+  .field-explain.incorrect-explain { background: #2a0d0d; border-color: #6a1a1a; color: #e07070; }
+  .field-explain.incorrect-explain strong { color: #f09090; }
+
+  .badge-static {
+    display: inline-block;
+    background: #112030;
+    border: 1px solid #2a4060;
+    color: #7eb8d8;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Part 2 overall validation */
+  .part2-validation {
+    margin-top: 16px; padding: 14px 16px;
+    border-radius: 6px; font-size: 13px; line-height: 1.7; display: none;
+  }
+  .part2-validation.show { display: block; }
+  .part2-validation.correct-fb   { background:#0a2518; border:1px solid #1e6040; color:#5dca8a; }
+  .part2-validation.incorrect-fb { background:#2a0d0d; border:1px solid #6a1a1a; color:#e07070; }
+  .val-row { display:flex; gap:8px; align-items:flex-start; margin-bottom:5px; }
+  .val-icon { flex-shrink:0; font-size:14px; }
+
+  /* FOOTER */
+  .footer-bar {
+    background: #0a0d14;
+    border-top: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .footer-status { display: flex; align-items: center; gap: 16px; }
+  .footer-status span strong { color: var(--text-primary); }
+
+  .btn-submit {
+    background: linear-gradient(135deg, #1e6fd4, #1459a8);
+    border: none; border-radius: 6px; color: #fff;
+    font-family: inherit; font-weight: 600; font-size: 13px;
+    padding: 9px 24px; cursor: pointer; letter-spacing: 0.3px;
+    transition: all 0.2s; box-shadow: 0 2px 8px rgba(30,111,212,0.3);
+  }
+  .btn-submit:hover { background: linear-gradient(135deg, #2580e8, #1762bc); transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+  .btn-reset {
+    background: transparent; border: 1px solid var(--border-light);
+    border-radius: 6px; color: var(--text-secondary);
+    font-family: inherit; font-size: 12px; padding: 7px 16px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-reset:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+
+  /* MODAL */
+  .result-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    display: none; align-items: center; justify-content: center; z-index: 100;
+  }
+  .result-overlay.show { display: flex; }
+  .result-modal {
+    background: var(--bg-card); border: 1px solid var(--border-light);
+    border-radius: 12px; padding: 32px 36px; max-width: 500px; width: 90%;
+    text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .result-icon  { font-size: 48px; margin-bottom: 16px; }
+  .result-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .result-score { font-size: 36px; font-weight: 700; color: var(--accent-gold); margin-bottom: 12px; }
+  .result-detail { font-size: 13px; color: var(--text-secondary); line-height: 1.75; margin-bottom: 24px; }
+  .btn-close-modal {
+    background: linear-gradient(135deg, #1e6fd4, #1459a8);
+    border: none; border-radius: 6px; color: #fff;
+    font-family: inherit; font-weight: 600; font-size: 14px; padding: 10px 30px; cursor: pointer;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-bar-left">
+    <div class="comptia-badge">CompTIA</div>
+    <div class="top-bar-title">A+ Core 1 (220-1201) Practice PBQ</div>
+  </div>
+  <div class="top-bar-right">
+    Question 1 of 1 &nbsp;|&nbsp; Simulation (PBQ)
+    <span>Investigate and resolve VoIP call quality issues</span>
+  </div>
+</div>
+
+<!-- QUESTION META -->
+<div class="question-meta">
+  <span class="meta-tag">Question Type: <strong>Performance-Based (Simulation)</strong></span>
+  <span class="meta-divider">|</span>
+  <span class="meta-tag">Topic: <strong>Networking – VoIP &amp; Switch Configuration</strong></span>
+</div>
+
+<!-- MAIN -->
+<div class="main-layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="question-label">Question 1 · Simulation</div>
+      <div class="question-sub">Performance-Based Question (PBQ)</div>
+    </div>
+    <div class="scenario-box">
+      User at <strong>Site A</strong> is reporting <strong>dropped VoIP calls</strong> when using a softphone application. However, users at <strong>Site B</strong> are not experiencing any issues. The VoIP provider has a tool to troubleshoot connectivity issues.
+    </div>
+    <div class="instructions-section">
+      <div class="instructions-title">Instructions</div>
+      <ul class="instructions-list">
+        <li><span class="num">1</span><span>In <strong>Part 1</strong>, type commands into the terminals for Sites A and B. Type <strong>help</strong> to see available commands.</span></li>
+        <li><span class="num">2</span><span>Select the most likely cause of the VoIP quality issue.</span></li>
+        <li><span class="num">3</span><span>Select the first action the technician should perform.</span></li>
+        <li><span class="num">4</span><span>In <strong>Part 2</strong>, configure the Ethernet 4 row at Site A to fix the issue.</span></li>
+        <li><span class="num">5</span><span>Click <strong>Submit Answer</strong> when complete.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <div class="content-area">
+
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchTab('part1')">Part 1 – Investigation</button>
+      <button class="tab-btn" onclick="switchTab('part2')">Part 2 – Configuration</button>
+    </div>
+
+    <!-- ══════════════ PART 1 ══════════════ -->
+    <div id="tab-part1" class="tab-content active">
+      <div class="part1-grid">
+
+        <!-- ── Site A Terminal ── -->
+        <div class="terminal-card">
+          <div class="terminal-card-header">
+            <div class="terminal-dot" style="background:#e74c3c"></div>
+            <div class="terminal-dot" style="background:#f5a623"></div>
+            <div class="terminal-dot" style="background:#27ae60"></div>
+            <div class="terminal-label">Site A  —  C:\Users\SiteA&gt;</div>
+            <div class="terminal-hint">type "help" to start</div>
+          </div>
+          <div class="terminal-output" id="outA"></div>
+          <div class="terminal-input-row">
+            <div class="terminal-input-prompt" id="promptA">C:\Users\SiteA&gt;&nbsp;</div>
+            <input class="terminal-input" id="inputA" type="text" autocomplete="off" spellcheck="false"
+              placeholder="type a command…"
+              onkeydown="handleKey(event,'A')">
+          </div>
+        </div>
+
+        <!-- ── Site A VoIP Stats ── -->
+        <div class="voip-stats-card">
+          <div class="voip-stats-header">
+            <div class="voip-stats-title">📞 Site A — VoIP Quality Report</div>
+            <div class="status-pill warning">DEGRADED</div>
+          </div>
+          <div class="voip-stats-body">
+            <div class="stat-row"><span class="stat-name">Packet Loss</span><span class="stat-value warn">12.4%</span></div>
+            <div class="stat-row"><span class="stat-name">Jitter</span><span class="stat-value warn">22 ms</span></div>
+            <div class="stat-row"><span class="stat-name">Latency (Round-Trip)</span><span class="stat-value warn">180 ms</span></div>
+            <div class="stat-row"><span class="stat-name">MOS Score</span><span class="stat-value bad">1.9 / 5.0</span></div>
+            <div class="stat-row"><span class="stat-name">Codec</span><span class="stat-value good">G.711</span></div>
+            <div class="stat-row"><span class="stat-name">VLAN Tagged</span><span class="stat-value bad">No (Native)</span></div>
+            <div class="stat-row"><span class="stat-name">QoS Priority</span><span class="stat-value bad">Not Set</span></div>
+          </div>
+        </div>
+
+        <!-- ── Site B Terminal ── -->
+        <div class="terminal-card">
+          <div class="terminal-card-header">
+            <div class="terminal-dot" style="background:#e74c3c"></div>
+            <div class="terminal-dot" style="background:#f5a623"></div>
+            <div class="terminal-dot" style="background:#27ae60"></div>
+            <div class="terminal-label">Site B  —  C:\Users\SiteB&gt;</div>
+            <div class="terminal-hint">type "help" to start</div>
+          </div>
+          <div class="terminal-output" id="outB"></div>
+          <div class="terminal-input-row">
+            <div class="terminal-input-prompt" id="promptB">C:\Users\SiteB&gt;&nbsp;</div>
+            <input class="terminal-input" id="inputB" type="text" autocomplete="off" spellcheck="false"
+              placeholder="type a command…"
+              onkeydown="handleKey(event,'B')">
+          </div>
+        </div>
+
+        <!-- ── Site B VoIP Stats ── -->
+        <div class="voip-stats-card">
+          <div class="voip-stats-header">
+            <div class="voip-stats-title">📞 Site B — VoIP Quality Report</div>
+            <div class="status-pill ok">NORMAL</div>
+          </div>
+          <div class="voip-stats-body">
+            <div class="stat-row"><span class="stat-name">Packet Loss</span><span class="stat-value good">0.1%</span></div>
+            <div class="stat-row"><span class="stat-name">Jitter</span><span class="stat-value good">4 ms</span></div>
+            <div class="stat-row"><span class="stat-name">Latency (Round-Trip)</span><span class="stat-value good">28 ms</span></div>
+            <div class="stat-row"><span class="stat-name">MOS Score</span><span class="stat-value good">4.3 / 5.0</span></div>
+            <div class="stat-row"><span class="stat-name">Codec</span><span class="stat-value good">G.711</span></div>
+            <div class="stat-row"><span class="stat-name">VLAN Tagged</span><span class="stat-value good">VLAN 400</span></div>
+            <div class="stat-row"><span class="stat-name">QoS Priority</span><span class="stat-value good">EF (DSCP 46)</span></div>
+          </div>
+        </div>
+      </div><!-- /grid -->
+
+      <!-- Q1 -->
+      <div class="question-block">
+        <div class="question-block-header">
+          Which of the following is the <em>most</em> likely cause of the VoIP quality issue at Site A?
+        </div>
+        <div class="options-list" id="q1-options">
+          <div class="option-item" onclick="selectOption('q1','packet_loss',this)">
+            <div class="option-radio"></div><div class="option-text">Packet loss</div>
+          </div>
+          <div class="option-item" onclick="selectOption('q1','jitter',this)">
+            <div class="option-radio"></div><div class="option-text">Jitter</div>
+          </div>
+          <div class="option-item" onclick="selectOption('q1','bandwidth',this)">
+            <div class="option-radio"></div><div class="option-text">Bandwidth</div>
+          </div>
+          <div class="option-item" onclick="selectOption('q1','latency',this)">
+            <div class="option-radio"></div><div class="option-text">Latency</div>
+          </div>
+        </div>
+        <div id="q1-feedback" class="feedback-banner"></div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question-block" style="margin-top:16px;">
+        <div class="question-block-header">
+          Which of the following actions should the technician perform <em>first</em> to quickly resolve the issue and minimize disruption to other users?
+        </div>
+        <div class="options-list" id="q2-options">
+          <div class="option-item" onclick="selectOption('q2','static_ip',this)">
+            <div class="option-radio"></div><div class="option-text">Assign a static IP address to the user's workstation</div>
+          </div>
+          <div class="option-item" onclick="selectOption('q2','ethernet_cable',this)">
+            <div class="option-radio"></div><div class="option-text">Plug an Ethernet cable into the user workstation</div>
+          </div>
+          <div class="option-item" onclick="selectOption('q2','default_route',this)">
+            <div class="option-radio"></div><div class="option-text">Change the default route to the user's workstation</div>
+          </div>
+          <div class="option-item" onclick="selectOption('q2','replace_ws',this)">
+            <div class="option-radio"></div><div class="option-text">Replace the user's workstation</div>
+          </div>
+          <div class="option-item" onclick="selectOption('q2','restart_ws',this)">
+            <div class="option-radio"></div><div class="option-text">Ask the user to restart the workstation</div>
+          </div>
+        </div>
+        <div id="q2-feedback" class="feedback-banner"></div>
+      </div>
+
+    </div><!-- /part1 -->
+
+    <!-- ══════════════ PART 2 ══════════════ -->
+    <div id="tab-part2" class="tab-content">
+
+      <div class="part2-intro">
+        <strong>Network Configuration Task:</strong> Based on your investigation, <strong>Ethernet 4</strong> at Site A is misconfigured — it is the port serving the affected Call Center user. The port is missing its department assignment, has been administratively shut, and is not assigned to the correct voice VLAN. Use the drop-downs below to correct each field. After selecting each option an explanation will appear explaining why that choice is correct or incorrect.
+      </div>
+
+      <!-- SITE A TABLE -->
+      <div class="site-section">
+        <div class="site-title">⚡ Site A — Switch Port Configuration (Editable)</div>
+        <table class="config-table">
+          <thead>
+            <tr>
+              <th>Interface</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>VLAN Group</th>
+              <th>Port Mode</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ethernet 1</td>
+              <td><span class="badge-static">Call Center</span></td>
+              <td><span class="badge-static">No shut</span></td>
+              <td><span class="badge-static">400</span></td>
+              <td><span class="badge-static">Access</span></td>
+            </tr>
+            <tr>
+              <td>Ethernet 2</td>
+              <td><span class="badge-static">Call Center</span></td>
+              <td><span class="badge-static">No shut</span></td>
+              <td><span class="badge-static">400</span></td>
+              <td><span class="badge-static">Access</span></td>
+            </tr>
+            <tr>
+              <td>Ethernet 3</td>
+              <td><span class="badge-static">Call Center</span></td>
+              <td><span class="badge-static">No shut</span></td>
+              <td><span class="badge-static">400</span></td>
+              <td><span class="badge-static">Access</span></td>
+            </tr>
+
+            <!-- ── EDITABLE ROW ── -->
+            <tr class="editable-row" id="eth4-row">
+              <td>⚠ Ethernet 4</td>
+
+              <!-- Department -->
+              <td>
+                <select class="config-select" id="eth4-dept" onchange="handleFieldChange('dept',this)">
+                  <option value="">— Select —</option>
+                  <option value="Call Center">Call Center</option>
+                  <option value="Marketing">Marketing</option>
+                  <option value="Sales">Sales</option>
+                  <option value="Trunk">Trunk</option>
+                </select>
+                <div class="field-explain" id="explain-dept"></div>
+              </td>
+
+              <!-- Status -->
+              <td>
+                <select class="config-select" id="eth4-status" onchange="handleFieldChange('status',this)">
+                  <option value="">— Select —</option>
+                  <option value="No shut">No shut</option>
+                  <option value="Shut">Shut</option>
+                </select>
+                <div class="field-explain" id="explain-status"></div>
+              </td>
+
+              <!-- VLAN Group -->
+              <td>
+                <select class="config-select" id="eth4-vlan" onchange="handleFieldChange('vlan',this)">
+                  <option value="999">999 (default)</option>
+                  <option value="100">100</option>
+                  <option value="200">200</option>
+                  <option value="300">300</option>
+                  <option value="400">400</option>
+                </select>
+                <div class="field-explain" id="explain-vlan"></div>
+              </td>
+
+              <!-- Port Mode -->
+              <td>
+                <select class="config-select" id="eth4-mode" onchange="handleFieldChange('mode',this)">
+                  <option value="">— Select —</option>
+                  <option value="Access">Access</option>
+                  <option value="Trunk">Trunk</option>
+                  <option value="No Access">No Access</option>
+                </select>
+                <div class="field-explain" id="explain-mode"></div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>Ethernet 5</td>
+              <td><span class="badge-static">Marketing</span></td>
+              <td><span class="badge-static">No shut</span></td>
+              <td><span class="badge-static">300</span></td>
+              <td><span class="badge-static">Access</span></td>
+            </tr>
+            <tr>
+              <td>Ethernet 6</td>
+              <td><span class="badge-static">Sales</span></td>
+              <td><span class="badge-static">No shut</span></td>
+              <td><span class="badge-static">200</span></td>
+              <td><span class="badge-static">Access</span></td>
+            </tr>
+            <tr>
+              <td>Ethernet 7</td>
+              <td><span class="badge-static">Marketing</span></td>
+              <td><span class="badge-static">No shut</span></td>
+              <td><span class="badge-static">300</span></td>
+              <td><span class="badge-static">Access</span></td>
+            </tr>
+            <tr>
+              <td>Ethernet 8</td>
+              <td><span class="badge-static">Marketing</span></td>
+              <td><span class="badge-static">No shut</span></td>
+              <td><span class="badge-static">300</span></td>
+              <td><span class="badge-static">Access</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div id="part2-validation" class="part2-validation"></div>
+      </div>
+
+      <!-- SITE B TABLE (reference) -->
+      <div class="site-section">
+        <div class="site-title">✅ Site B — Switch Port Configuration (Reference Only)</div>
+        <table class="config-table">
+          <thead>
+            <tr>
+              <th>Interface</th><th>Department</th><th>Status</th><th>VLAN Group</th><th>Port Mode</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Ethernet 1</td><td><span class="badge-static">Call Center</span></td><td><span class="badge-static">No Shut</span></td><td><span class="badge-static">400</span></td><td><span class="badge-static">Access</span></td></tr>
+            <tr><td>Ethernet 2</td><td><span class="badge-static">Call Center</span></td><td><span class="badge-static">No Shut</span></td><td><span class="badge-static">400</span></td><td><span class="badge-static">Access</span></td></tr>
+            <tr><td>Ethernet 3</td><td><span class="badge-static">Call Center</span></td><td><span class="badge-static">No Shut</span></td><td><span class="badge-static">400</span></td><td><span class="badge-static">Access</span></td></tr>
+            <tr><td>Ethernet 4</td><td><span class="badge-static">Marketing</span></td><td><span class="badge-static">No Shut</span></td><td><span class="badge-static">300</span></td><td><span class="badge-static">Access</span></td></tr>
+            <tr><td>Ethernet 5</td><td><span class="badge-static">Marketing</span></td><td><span class="badge-static">No Shut</span></td><td><span class="badge-static">300</span></td><td><span class="badge-static">Access</span></td></tr>
+            <tr><td>Ethernet 6</td><td><span class="badge-static">Sales</span></td><td><span class="badge-static">No Shut</span></td><td><span class="badge-static">200</span></td><td><span class="badge-static">Access</span></td></tr>
+            <tr>
+              <td>Ethernet 7</td>
+              <td><span class="badge-static" style="color:#e07070;border-color:#6a1a1a;">—</span></td>
+              <td><span class="badge-static" style="color:#e07070;border-color:#6a1a1a;">Shut</span></td>
+              <td><span class="badge-static" style="color:#e07070;border-color:#6a1a1a;">—</span></td>
+              <td><span class="badge-static" style="color:#e07070;border-color:#6a1a1a;">No Access</span></td>
+            </tr>
+            <tr>
+              <td>Ethernet 8</td>
+              <td><span class="badge-static" style="color:#e07070;border-color:#6a1a1a;">—</span></td>
+              <td><span class="badge-static" style="color:#e07070;border-color:#6a1a1a;">Shut</span></td>
+              <td><span class="badge-static" style="color:#e07070;border-color:#6a1a1a;">—</span></td>
+              <td><span class="badge-static" style="color:#e07070;border-color:#6a1a1a;">No Access</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /part2 -->
+
+    <!-- FOOTER -->
+    <div class="footer-bar">
+      <div class="footer-status">
+        <span>Part 1: <strong id="p1-count">0 / 2</strong> answered</span>
+        <span>Part 2: <strong id="p2-count">0 / 4</strong> fields configured</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn-reset" onclick="resetAll()">Reset</button>
+        <button class="btn-submit" onclick="submitAll()">Submit Answer</button>
+      </div>
+    </div>
+  </div><!-- /content-area -->
+</div><!-- /main-layout -->
+
+<!-- RESULT MODAL -->
+<div class="result-overlay" id="result-overlay">
+  <div class="result-modal">
+    <div class="result-icon"  id="result-icon">🎯</div>
+    <div class="result-title" id="result-title">Results</div>
+    <div class="result-score" id="result-score">0 / 6</div>
+    <div class="result-detail" id="result-detail"></div>
+    <button class="btn-close-modal" onclick="closeModal()">Try Again</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+/* ── State ── */
+const answers = { q1: null, q2: null };
+const correctQ1   = 'packet_loss';
+const correctQ2   = 'ethernet_cable';
+const correctPart2 = { dept:'Call Center', status:'No shut', vlan:'400', mode:'Access' };
+
+/* ════════════════════
+   TERMINAL ENGINE
+════════════════════ */
+const termState = {
+  A: { history:[], histIdx:-1 },
+  B: { history:[], histIdx:-1 }
+};
+
+/* Command responses — keyed by site then command */
+const CMD = {
+  A: {
+    help: () => `<span class="t-dim">──────────────────────────────────────</span>
+<span class="t-out">Available commands:</span>
+  <span class="t-val">ipconfig</span>   <span class="t-dim">—</span> <span class="t-out">Display IP configuration</span>
+  <span class="t-val">ping</span>       <span class="t-dim">—</span> <span class="t-out">Test connectivity  (e.g. ping 8.8.8.8)</span>
+  <span class="t-val">tracert</span>    <span class="t-dim">—</span> <span class="t-out">Trace route to host</span>
+  <span class="t-val">netstat</span>    <span class="t-dim">—</span> <span class="t-out">Show active network connections</span>
+  <span class="t-val">arp -a</span>     <span class="t-dim">—</span> <span class="t-out">Show ARP cache</span>
+  <span class="t-val">pathping</span>   <span class="t-dim">—</span> <span class="t-out">Combined ping + tracert with loss stats</span>
+  <span class="t-val">cls</span>        <span class="t-dim">—</span> <span class="t-out">Clear screen</span>
+<span class="t-dim">──────────────────────────────────────</span>`,
+
+    ipconfig: () => `
+<span class="t-out">Windows IP Configuration</span>
+
+<span class="t-key">Ethernet adapter Local Area Connection:</span>
+   <span class="t-key">Connection-specific DNS Suffix  :</span>
+   <span class="t-key">IPv4 Address. . . . . . . . . . :</span> <span class="t-val">169.254.45.12</span>
+   <span class="t-key">Subnet Mask . . . . . . . . . . :</span> <span class="t-val">255.255.0.0</span>
+   <span class="t-key">Default Gateway . . . . . . . . :</span> <span class="t-val">(blank)</span>
+
+<span class="t-err">⚠  APIPA address (169.254.x.x) detected.</span>
+<span class="t-err">   The workstation could not obtain a DHCP lease.</span>
+<span class="t-err">   No valid network connectivity available.</span>`,
+
+    ping: (args) => `
+<span class="t-out">Pinging ${args||'8.8.8.8'} with 32 bytes of data:</span>
+<span class="t-err">Request timed out.</span>
+<span class="t-err">Request timed out.</span>
+<span class="t-err">Request timed out.</span>
+<span class="t-err">Request timed out.</span>
+
+<span class="t-out">Ping statistics for ${args||'8.8.8.8'}:</span>
+    <span class="t-key">Packets:</span> <span class="t-val">Sent = 4, Received = 0, Lost = 4 (100% loss)</span>`,
+
+    tracert: (args) => `
+<span class="t-out">Tracing route to ${args||'8.8.8.8'} over a maximum of 30 hops:</span>
+
+  <span class="t-val">1</span>   <span class="t-err">*</span>   <span class="t-err">*</span>   <span class="t-err">*</span>   <span class="t-err">Request timed out.</span>
+  <span class="t-val">2</span>   <span class="t-err">*</span>   <span class="t-err">*</span>   <span class="t-err">*</span>   <span class="t-err">Request timed out.</span>
+
+<span class="t-err">Trace terminated — no default gateway reachable.</span>`,
+
+    netstat: () => `
+<span class="t-out">Active Connections</span>
+
+  <span class="t-key">Proto  Local Address       Foreign Address     State</span>
+  <span class="t-dim">(No active TCP connections — host is unreachable on network)</span>`,
+
+    'arp -a': () => `
+<span class="t-out">Interface: 169.254.45.12 --- 0x5</span>
+  <span class="t-key">Internet Address      Physical Address      Type</span>
+  <span class="t-dim">(ARP cache empty — no gateway or peers resolved)</span>`,
+
+    arp: () => `
+<span class="t-out">Interface: 169.254.45.12 --- 0x5</span>
+  <span class="t-key">Internet Address      Physical Address      Type</span>
+  <span class="t-dim">(ARP cache empty — no gateway or peers resolved)</span>`,
+
+    pathping: (args) => `
+<span class="t-out">Tracing route to ${args||'8.8.8.8'}</span>
+<span class="t-out">Computing statistics for 25 seconds...</span>
+
+<span class="t-key">Source to Here   This Node/Link</span>
+<span class="t-key">Hop  RTT  Lost/Sent = Pct  Lost/Sent = Pct  Address</span>
+  <span class="t-val">0</span>                                          <span class="t-val">169.254.45.12</span>
+                    <span class="t-err">100/ 100 =100%</span>   <span class="t-err">|</span>
+  <span class="t-val">1</span>  <span class="t-err">---</span>  <span class="t-err">100/ 100 =100%</span>   <span class="t-err">  0/ 100 = 0%</span>   <span class="t-err">Destination host unreachable</span>`,
+
+    cls: () => '__CLEAR__',
+  },
+
+  B: {
+    help: () => `<span class="t-dim">──────────────────────────────────────</span>
+<span class="t-out">Available commands:</span>
+  <span class="t-val">ipconfig</span>   <span class="t-dim">—</span> <span class="t-out">Display IP configuration</span>
+  <span class="t-val">ping</span>       <span class="t-dim">—</span> <span class="t-out">Test connectivity  (e.g. ping 8.8.8.8)</span>
+  <span class="t-val">tracert</span>    <span class="t-dim">—</span> <span class="t-out">Trace route to host</span>
+  <span class="t-val">netstat</span>    <span class="t-dim">—</span> <span class="t-out">Show active network connections</span>
+  <span class="t-val">arp -a</span>     <span class="t-dim">—</span> <span class="t-out">Show ARP cache</span>
+  <span class="t-val">pathping</span>   <span class="t-dim">—</span> <span class="t-out">Combined ping + tracert with loss stats</span>
+  <span class="t-val">cls</span>        <span class="t-dim">—</span> <span class="t-out">Clear screen</span>
+<span class="t-dim">──────────────────────────────────────</span>`,
+
+    ipconfig: () => `
+<span class="t-out">Windows IP Configuration</span>
+
+<span class="t-key">Ethernet adapter Local Area Connection:</span>
+   <span class="t-key">Connection-specific DNS Suffix  :</span> <span class="t-val">corp.local</span>
+   <span class="t-key">IPv4 Address. . . . . . . . . . :</span> <span class="t-val">192.168.1.45</span>
+   <span class="t-key">Subnet Mask . . . . . . . . . . :</span> <span class="t-val">255.255.255.0</span>
+   <span class="t-key">Default Gateway . . . . . . . . :</span> <span class="t-val">192.168.1.1</span>
+
+<span class="t-ok">✔  Valid DHCP lease obtained. Network connectivity normal.</span>`,
+
+    ping: (args) => `
+<span class="t-out">Pinging ${args||'8.8.8.8'} with 32 bytes of data:</span>
+<span class="t-ok">Reply from ${args||'8.8.8.8'}: bytes=32 time=14ms TTL=118</span>
+<span class="t-ok">Reply from ${args||'8.8.8.8'}: bytes=32 time=13ms TTL=118</span>
+<span class="t-ok">Reply from ${args||'8.8.8.8'}: bytes=32 time=15ms TTL=118</span>
+<span class="t-ok">Reply from ${args||'8.8.8.8'}: bytes=32 time=14ms TTL=118</span>
+
+<span class="t-out">Ping statistics for ${args||'8.8.8.8'}:</span>
+    <span class="t-key">Packets:</span> <span class="t-val">Sent = 4, Received = 4, Lost = 0 (0% loss)</span>
+    <span class="t-key">Round-trip times:</span> <span class="t-val">min=13ms, max=15ms, avg=14ms</span>`,
+
+    tracert: (args) => `
+<span class="t-out">Tracing route to ${args||'8.8.8.8'} over a maximum of 30 hops:</span>
+
+  <span class="t-val">1</span>   <span class="t-ok">1 ms</span>    <span class="t-ok">1 ms</span>    <span class="t-ok">1 ms</span>    <span class="t-val">192.168.1.1</span>
+  <span class="t-val">2</span>   <span class="t-ok">8 ms</span>    <span class="t-ok">9 ms</span>    <span class="t-ok">8 ms</span>    <span class="t-val">10.0.0.1</span>
+  <span class="t-val">3</span>   <span class="t-ok">13 ms</span>   <span class="t-ok">14 ms</span>   <span class="t-ok">13 ms</span>   <span class="t-val">${args||'8.8.8.8'}</span>
+
+<span class="t-ok">Trace complete.</span>`,
+
+    netstat: () => `
+<span class="t-out">Active Connections</span>
+
+  <span class="t-key">Proto  Local Address          Foreign Address        State</span>
+  <span class="t-ok">TCP    192.168.1.45:5060      sip.voipprovider.com:5060  ESTABLISHED</span>
+  <span class="t-ok">TCP    192.168.1.45:49200     192.168.1.1:443         ESTABLISHED</span>
+  <span class="t-ok">UDP    192.168.1.45:16384     *:*</span>`,
+
+    'arp -a': () => `
+<span class="t-out">Interface: 192.168.1.45 --- 0x4</span>
+  <span class="t-key">Internet Address      Physical Address        Type</span>
+  <span class="t-ok">192.168.1.1           00-1A-2B-3C-4D-5E       dynamic</span>
+  <span class="t-ok">192.168.1.255         ff-ff-ff-ff-ff-ff       static</span>`,
+
+    arp: () => `
+<span class="t-out">Interface: 192.168.1.45 --- 0x4</span>
+  <span class="t-key">Internet Address      Physical Address        Type</span>
+  <span class="t-ok">192.168.1.1           00-1A-2B-3C-4D-5E       dynamic</span>`,
+
+    pathping: (args) => `
+<span class="t-out">Tracing route to ${args||'8.8.8.8'}</span>
+<span class="t-out">Computing statistics for 25 seconds...</span>
+
+<span class="t-key">Hop  RTT    Lost/Sent = Pct   Address</span>
+  <span class="t-val">0</span>                             <span class="t-val">192.168.1.45</span>
+  <span class="t-val">1</span>  <span class="t-ok">1 ms</span>   <span class="t-ok">0/ 100 = 0%</span>    <span class="t-val">192.168.1.1</span>
+  <span class="t-val">2</span>  <span class="t-ok">9 ms</span>   <span class="t-ok">0/ 100 = 0%</span>    <span class="t-val">10.0.0.1</span>
+  <span class="t-val">3</span>  <span class="t-ok">14 ms</span>  <span class="t-ok">0/ 100 = 0%</span>    <span class="t-val">${args||'8.8.8.8'}</span>`,
+
+    cls: () => '__CLEAR__',
+  }
+};
+
+function handleKey(e, site) {
+  const input = document.getElementById('input' + site);
+  const st    = termState[site];
+
+  if (e.key === 'Enter') {
+    const raw  = input.value.trim();
+    input.value = '';
+    st.histIdx  = -1;
+    if (!raw) return;
+    st.history.unshift(raw);
+    runCommand(site, raw);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (st.histIdx < st.history.length - 1) {
+      st.histIdx++;
+      input.value = st.history[st.histIdx];
+    }
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (st.histIdx > 0) {
+      st.histIdx--;
+      input.value = st.history[st.histIdx];
+    } else {
+      st.histIdx  = -1;
+      input.value = '';
+    }
+  }
+}
+
+function runCommand(site, raw) {
+  const out     = document.getElementById('out' + site);
+  const prompt  = site === 'A' ? 'C:\\Users\\SiteA&gt;' : 'C:\\Users\\SiteB&gt;';
+  const cmds    = CMD[site];
+
+  // parse base command vs arguments
+  const parts   = raw.toLowerCase().split(/\s+/);
+  const base    = parts[0];
+  const args    = parts.slice(1).join(' ');
+
+  // find handler: try "base args" first (e.g. "arp -a"), then just "base"
+  let handler   = cmds[base + (args ? ' ' + args : '')] || cmds[base];
+
+  // echo the typed command
+  const echo = document.createElement('div');
+  echo.innerHTML = `<span class="t-prompt">${prompt}&nbsp;</span><span class="t-cmd">${escapeHTML(raw)}</span>`;
+  out.appendChild(echo);
+
+  if (!handler) {
+    const err = document.createElement('div');
+    err.innerHTML = `<span class="t-err">'${escapeHTML(base)}' is not recognized as a command. Type <span class="t-val">help</span> for a list of commands.</span>`;
+    out.appendChild(err);
+  } else {
+    const result = handler(args);
+    if (result === '__CLEAR__') {
+      out.innerHTML = '';
+      return;
+    }
+    const resp = document.createElement('div');
+    resp.innerHTML = result;
+    out.appendChild(resp);
+  }
+
+  // blank spacer
+  const spacer = document.createElement('div');
+  spacer.innerHTML = ' ';
+  out.appendChild(spacer);
+
+  // auto-scroll
+  out.scrollTop = out.scrollHeight;
+}
+
+function escapeHTML(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ════════════════════
+   PART 1 Q&A
+════════════════════ */
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) =>
+    b.classList.toggle('active', (i===0&&tab==='part1')||(i===1&&tab==='part2'))
+  );
+  document.getElementById('tab-part1').classList.toggle('active', tab==='part1');
+  document.getElementById('tab-part2').classList.toggle('active', tab==='part2');
+}
+
+function selectOption(q, val, el) {
+  const container = document.getElementById(q+'-options');
+  container.querySelectorAll('.option-item').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[q] = val;
+  updateFooter();
+}
+
+/* ════════════════════
+   PART 2 FIELD EXPLANATIONS
+════════════════════ */
+const fieldExplains = {
+  dept: {
+    'Call Center': {
+      correct: true,
+      text: `<strong>✅ Correct — Call Center.</strong> The affected user is a Call Center employee, and the three working ports (Eth 1–3) are all tagged as "Call Center." Assigning the same department ensures consistent policy, QoS, and VLAN enforcement across all Call Center ports.`
+    },
+    'Marketing': {
+      correct: false,
+      text: `<strong>❌ Incorrect — Marketing.</strong> Marketing uses VLAN 300. Assigning Ethernet 4 to Marketing would place the Call Center user on the wrong VLAN, preventing their VoIP traffic from reaching the correct voice gateway.`
+    },
+    'Sales': {
+      correct: false,
+      text: `<strong>❌ Incorrect — Sales.</strong> Sales uses VLAN 200. This would isolate the user from the Call Center voice infrastructure entirely.`
+    },
+    'Trunk': {
+      correct: false,
+      text: `<strong>❌ Incorrect — Trunk.</strong> A trunk port carries multiple VLANs between switches or routers — it is never assigned to an end-user workstation. Using trunk mode on an access device would expose the workstation to all VLAN traffic, creating a security risk.`
+    }
+  },
+  status: {
+    'No shut': {
+      correct: true,
+      text: `<strong>✅ Correct — No shut.</strong> The port is currently administratively shut (disabled). "No shut" re-enables it, allowing the switch to forward traffic. Without this change the port remains dark regardless of any other settings.`
+    },
+    'Shut': {
+      correct: false,
+      text: `<strong>❌ Incorrect — Shut.</strong> "Shut" (shutdown) administratively disables the port. The port is already in this broken state — keeping it shut means no traffic will pass even after fixing the VLAN and department settings.`
+    }
+  },
+  vlan: {
+    '400': {
+      correct: true,
+      text: `<strong>✅ Correct — VLAN 400.</strong> VLAN 400 is the dedicated voice VLAN used by all Call Center ports at Site A (confirmed by Eth 1–3 and Site B's matching ports). Placing VoIP traffic on its own VLAN isolates it from data traffic and enables QoS policies to prioritize call packets.`
+    },
+    '999': {
+      correct: false,
+      text: `<strong>❌ Incorrect — VLAN 999 (default).</strong> VLAN 999 is the switch's default/native VLAN with no QoS or voice policies applied. VoIP traffic on the native VLAN competes equally with all other traffic, causing the high packet loss and jitter seen in the Site A quality report.`
+    },
+    '100': {
+      correct: false,
+      text: `<strong>❌ Incorrect — VLAN 100.</strong> VLAN 100 is not assigned to any department at either site. Placing the port on an unused VLAN would leave the user with no network path to the VoIP gateway.`
+    },
+    '200': {
+      correct: false,
+      text: `<strong>❌ Incorrect — VLAN 200.</strong> VLAN 200 belongs to the Sales department. The affected user is in the Call Center, so this VLAN does not provide access to the correct voice server or policies.`
+    },
+    '300': {
+      correct: false,
+      text: `<strong>❌ Incorrect — VLAN 300.</strong> VLAN 300 is the Marketing VLAN. Placing a Call Center port on VLAN 300 would route the user to the Marketing segment, not the voice gateway — calls would still fail.`
+    }
+  },
+  mode: {
+    'Access': {
+      correct: true,
+      text: `<strong>✅ Correct — Access.</strong> An access port carries traffic for exactly one VLAN — in this case VLAN 400. It is the correct mode for an end-user device (workstation, IP phone, softphone PC). The switch will tag all incoming frames with VLAN 400 and strip the tag on egress to the device.`
+    },
+    'Trunk': {
+      correct: false,
+      text: `<strong>❌ Incorrect — Trunk.</strong> Trunk mode allows multiple VLANs on a single link and is used for switch-to-switch or switch-to-router uplinks. Connecting an end-user workstation to a trunk port exposes it to all VLANs and is a serious misconfiguration and security risk.`
+    },
+    'No Access': {
+      correct: false,
+      text: `<strong>❌ Incorrect — No Access.</strong> "No Access" effectively blocks traffic on the port, similar to the unused ports at Site B (Eth 7–8 which are shut with no access). Applying this to an active user port would prevent any connectivity.`
+    }
+  }
+};
+
+function handleFieldChange(field, el) {
+  el.classList.add('set');
+  const val     = el.value;
+  const explEl  = document.getElementById('explain-' + field);
+  if (!val || val === '') { explEl.className = 'field-explain'; explEl.innerHTML = ''; updateFooter(); return; }
+
+  const data = fieldExplains[field][val];
+  if (data) {
+    explEl.className = 'field-explain show ' + (data.correct ? 'correct-explain' : 'incorrect-explain');
+    explEl.innerHTML = data.text;
+  }
+  updateFooter();
+}
+
+/* ════════════════════
+   FOOTER COUNTER
+════════════════════ */
+function updateFooter() {
+  const p1 = (answers.q1?1:0) + (answers.q2?1:0);
+  document.getElementById('p1-count').textContent = p1 + ' / 2';
+
+  const d = document.getElementById('eth4-dept').value;
+  const s = document.getElementById('eth4-status').value;
+  const v = document.getElementById('eth4-vlan').value;
+  const m = document.getElementById('eth4-mode').value;
+  const p2count = [d?1:0, s?1:0, (v&&v!=='999')?1:0, m?1:0].reduce((a,b)=>a+b,0);
+  document.getElementById('p2-count').textContent = p2count + ' / 4';
+}
+
+/* ════════════════════
+   SUBMIT
+════════════════════ */
+function submitAll() {
+  let score = 0;
+
+  // Q1
+  const q1ok = answers.q1 === correctQ1;
+  if (q1ok) score++;
+  showFeedback('q1', q1ok,
+    `<div class="feedback-title">✅ Correct — Packet Loss</div>
+     Site A's VoIP report shows <strong>12.4% packet loss</strong> — the single most damaging metric for voice quality. Anything above ~1% causes audible gaps and dropped calls. While jitter (22 ms) and latency (180 ms) are also elevated, they are symptoms of the underlying connectivity failure. The <strong>APIPA address (169.254.x.x)</strong> visible in ipconfig confirms the workstation never obtained a DHCP lease, meaning the NIC has no real network path — hence all those dropped packets.`,
+    `<div class="feedback-title">❌ Incorrect</div>
+     The correct answer is <strong>Packet Loss</strong>. The VoIP quality report shows <strong>12.4% packet loss</strong>, which is catastrophic for real-time voice (threshold is ~1%). Jitter and latency are also high, but they are secondary effects of the root problem — the workstation has an APIPA address indicating it is not connected to the network, causing all traffic to be dropped.`
+  );
+
+  // Q2
+  const q2ok = answers.q2 === correctQ2;
+  if (q2ok) score++;
+  showFeedback('q2', q2ok,
+    `<div class="feedback-title">✅ Correct — Plug an Ethernet cable into the user workstation</div>
+     The <strong>APIPA address (169.254.45.12)</strong> is the key clue. Windows assigns a 169.254.x.x address only when the NIC cannot find a DHCP server — which almost always means there is <strong>no physical link</strong> (cable unplugged or port shut). Plugging in the Ethernet cable restores the link, the NIC can then obtain a DHCP address, and normal connectivity is restored. This is the fastest fix with zero impact on other users — no configuration changes required at this step.`,
+    `<div class="feedback-title">❌ Incorrect</div>
+     The correct answer is <strong>Plug an Ethernet cable into the user workstation</strong>. The APIPA address (169.254.x.x) indicates the workstation has <strong>no physical network connection</strong> — it could not reach a DHCP server. Assigning a static IP, changing routes, or restarting won't help if there is no cable providing a physical link. Always verify the physical layer first (OSI Layer 1).`
+  );
+
+  // Part 2
+  const d = document.getElementById('eth4-dept').value;
+  const s = document.getElementById('eth4-status').value;
+  const v = document.getElementById('eth4-vlan').value;
+  const m = document.getElementById('eth4-mode').value;
+
+  const checks = [
+    { label:'Department', got:d, exp:correctPart2.dept   },
+    { label:'Status',     got:s, exp:correctPart2.status },
+    { label:'VLAN Group', got:v, exp:correctPart2.vlan   },
+    { label:'Port Mode',  got:m, exp:correctPart2.mode   }
+  ];
+
+  let valHTML = '';
+  checks.forEach(c => {
+    const ok = c.got === c.exp;
+    if (ok) score++;
+    valHTML += `<div class="val-row">
+      <span class="val-icon">${ok?'✅':'❌'}</span>
+      <span><strong>${c.label}:</strong> ${ok
+        ? `Correct — <em>${c.exp}</em>`
+        : `Incorrect — Expected <em>${c.exp}</em>, got <em>${c.got||'(not set)'}</em>`}
+      </span></div>`;
+  });
+
+  const allP2  = checks.every(c => c.got === c.exp);
+  const valEl  = document.getElementById('part2-validation');
+  valEl.className = 'part2-validation show ' + (allP2 ? 'correct-fb' : 'incorrect-fb');
+  valEl.innerHTML = `<div style="font-weight:700;margin-bottom:8px;">${allP2 ? '✅ Part 2 Configuration Correct!' : '⚠ Part 2 Configuration Issues:'}</div>${valHTML}`;
+
+  // Modal
+  const pct   = Math.round((score/6)*100);
+  const icon  = pct>=80?'🏆':pct>=60?'✅':'❌';
+  const title = pct>=80?'Excellent Work!':pct>=60?'Partially Correct':'Needs Review';
+  document.getElementById('result-icon').textContent  = icon;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent = score + ' / 6';
+  document.getElementById('result-detail').innerHTML  =
+    `You scored <strong>${score} of 6</strong> points (${pct}%).<br>
+     Part 1 Questions: ${(q1ok?1:0)+(q2ok?1:0)} / 2 correct<br>
+     Part 2 Configuration: ${checks.filter(c=>c.got===c.exp).length} / 4 correct<br><br>
+     ${pct<100?'Review the highlighted feedback in each section for detailed explanations.':'All answers correct — great work!'}`;
+  document.getElementById('result-overlay').classList.add('show');
+}
+
+function showFeedback(q, correct, correctMsg, incorrectMsg) {
+  const fb = document.getElementById(q+'-feedback');
+  fb.className = 'feedback-banner show ' + (correct ? 'correct-fb' : 'incorrect-fb');
+  fb.innerHTML = correct ? correctMsg : incorrectMsg;
+
+  const cval = q==='q1' ? correctQ1 : correctQ2;
+  const container = document.getElementById(q+'-options');
+  container.querySelectorAll('.option-item').forEach(el => {
+    const m = el.getAttribute('onclick').match(/'([^']+)'\s*,\s*this/);
+    if (!m) return;
+    const v = m[1];
+    if (v === cval) el.classList.add('correct');
+    else if (el.classList.contains('selected')) el.classList.add('incorrect');
+    el.style.pointerEvents = 'none';
+  });
+}
+
+function closeModal() {
+  document.getElementById('result-overlay').classList.remove('show');
+  resetAll();
+}
+
+function resetAll() {
+  answers.q1 = null; answers.q2 = null;
+
+  document.querySelectorAll('.option-item').forEach(el => {
+    el.className = 'option-item';
+    el.style.pointerEvents = '';
+  });
+  document.querySelectorAll('.feedback-banner').forEach(el => {
+    el.className = 'feedback-banner'; el.innerHTML = '';
+  });
+
+  ['eth4-dept','eth4-status','eth4-mode'].forEach(id => {
+    document.getElementById(id).value = '';
+    document.getElementById(id).classList.remove('set');
+  });
+  document.getElementById('eth4-vlan').value = '999';
+  document.getElementById('eth4-vlan').classList.remove('set');
+
+  ['dept','status','vlan','mode'].forEach(f => {
+    const el = document.getElementById('explain-'+f);
+    el.className = 'field-explain'; el.innerHTML = '';
+  });
+
+  const valEl = document.getElementById('part2-validation');
+  valEl.className = 'part2-validation'; valEl.innerHTML = '';
+
+  // clear terminals
+  ['A','B'].forEach(s => {
+    document.getElementById('out'+s).innerHTML = '';
+    document.getElementById('input'+s).value   = '';
+    termState[s].history = []; termState[s].histIdx = -1;
+  });
+
+  updateFooter();
+}
+
+updateFooter();
+</script>
+</body>
+</html>

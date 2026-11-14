@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A+ 1201 — Simulation 5: Device Diagnostics</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0b0f17;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --success: #22c55e;
+    --error: #ef4444;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --correct-bg: rgba(34,197,94,0.1);
+    --wrong-bg: rgba(239,68,68,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,212,255,0.015) 2px,
+      rgba(0,212,255,0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+  }
+
+  header h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text);
+  }
+
+  header h1 span { color: var(--accent); }
+
+  .score-bar {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .score-display {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .score-display strong {
+    color: var(--accent);
+    font-size: 16px;
+  }
+
+  .btn-check {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 8px 20px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: opacity 0.15s, transform 0.1s;
+    text-transform: uppercase;
+  }
+
+  .btn-check:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .btn-reset {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 16px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: color 0.15s, border-color 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-reset:hover { color: var(--text); border-color: var(--muted); }
+
+  main {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  .intro {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    border-radius: 2px;
+  }
+
+  .intro p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .intro strong { color: var(--text); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+  .device-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  .device-card::before {
+    content: attr(data-num);
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,0,0,0.6);
+    padding: 2px 7px;
+    border-radius: 2px;
+    z-index: 10;
+    letter-spacing: 1px;
+  }
+
+  .device-card.correct {
+    border-color: var(--success);
+    box-shadow: 0 0 0 1px rgba(34,197,94,0.2), 0 4px 20px rgba(34,197,94,0.08);
+  }
+
+  .device-card.wrong {
+    border-color: var(--error);
+    box-shadow: 0 0 0 1px rgba(239,68,68,0.2), 0 4px 20px rgba(239,68,68,0.08);
+  }
+
+  .device-card.partial {
+    border-color: var(--warn);
+    box-shadow: 0 0 0 1px rgba(245,158,11,0.2);
+  }
+
+  .device-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+    background: var(--surface2);
+    position: relative;
+  }
+
+  /* Placeholder visual for each device type */
+  .device-visual {
+    width: 100%;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    background: var(--surface2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .device-visual .overlay-text {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.7);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  /* Device-specific visuals */
+  .vis-burn-monitor { background: linear-gradient(135deg, #1a1a2e, #16213e); }
+  .vis-burn-monitor::after {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border: 2px solid rgba(255,100,50,0.4);
+    border-radius: 4px;
+    box-shadow: inset 0 0 40px rgba(255,80,30,0.15);
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(255,80,30,0.04) 10px,
+      rgba(255,80,30,0.04) 12px
+    );
+  }
+
+  .vis-swollen { background: linear-gradient(135deg, #1a1200, #2a1800); }
+  .vis-no-signal { background: #000; }
+  .vis-no-signal::after {
+    content: 'NO SIGNAL';
+    position: absolute;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 18px;
+    color: rgba(255,255,255,0.4);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 8px 18px;
+  }
+
+  .vis-boot-fail { background: #000; }
+  .vis-boot-fail::after {
+    content: 'Operating System not found';
+    position: absolute;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: #ccc;
+    bottom: 30px;
+    left: 12px;
+    right: 12px;
+    border: 2px solid rgba(255,255,255,0.5);
+    padding: 6px 10px;
+    text-align: left;
+  }
+
+  .vis-overheat { background: linear-gradient(135deg, #1a0800, #2d1000); }
+  .vis-battery { background: linear-gradient(135deg, #0d0520, #1a0d35); }
+  .vis-keystoning { background: linear-gradient(135deg, #0a1428, #0d1f3c); }
+  .vis-fuzzy { background: linear-gradient(135deg, #111, #1a1a1a); }
+  .vis-burn-monitor2 { background: linear-gradient(135deg, #1a1a2e, #16213e); }
+  .vis-burn-monitor2::after {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border: 2px solid rgba(255,100,50,0.4);
+    border-radius: 4px;
+    box-shadow: inset 0 0 40px rgba(255,80,30,0.15);
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 10px,
+      rgba(255,80,30,0.04) 10px,
+      rgba(255,80,30,0.04) 12px
+    );
+  }
+
+  .card-body {
+    padding: 16px;
+  }
+
+  .device-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .select-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .select-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  select {
+    width: 100%;
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 8px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 30px;
+    transition: border-color 0.15s;
+  }
+
+  select:focus { outline: none; border-color: var(--accent); }
+
+  .feedback-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    min-height: 22px;
+  }
+
+  .chip {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .chip-ok { background: rgba(34,197,94,0.15); color: var(--success); border: 1px solid rgba(34,197,94,0.3); }
+  .chip-err { background: rgba(239,68,68,0.15); color: var(--error); border: 1px solid rgba(239,68,68,0.3); }
+
+  .result-banner {
+    display: none;
+    margin-top: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .result-banner.show { display: block; animation: fadeUp 0.4s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-score {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .result-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .grade-a { color: var(--success); }
+  .grade-b { color: var(--accent); }
+  .grade-c { color: var(--warn); }
+  .grade-f { color: var(--error); }
+
+  .answer-key {
+    margin-top: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .answer-key-header {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 20px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .answer-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .answer-table td, .answer-table th {
+    padding: 10px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .answer-table th {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    background: var(--surface2);
+  }
+
+  .answer-table td:first-child { color: var(--muted); font-size: 12px; width: 40px; text-align: center; }
+  .answer-table td:nth-child(2) { color: var(--text); font-weight: 500; width: 160px; }
+  .answer-table td:nth-child(3) { color: var(--accent2); }
+  .answer-table td:nth-child(4) { color: var(--success); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">COMPTIA A+ 1201</div>
+  <h1>Simulation <span>5</span> — Device Diagnostics</h1>
+  <div class="score-bar">
+    <div class="score-display">Score: <strong id="scoreDisplay">—</strong></div>
+    <button class="btn-reset" onclick="resetAll()">Reset</button>
+    <button class="btn-check" onclick="checkAnswers()">Submit</button>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <p><strong>Instructions:</strong> A technician is diagnosing several device issues reported by employees. Click each device card to review it, then select the appropriate <strong>Issue</strong> and <strong>Solution</strong> from the drop-down menus. Each option may be used more than once.</p>
+  </div>
+
+  <div class="grid" id="deviceGrid"></div>
+
+  <div class="result-banner" id="resultBanner">
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-sub" id="resultSub"></div>
+  </div>
+
+  <div class="answer-key" id="answerKey" style="display:none; margin-top:24px;">
+    <div class="answer-key-header">Answer Key</div>
+    <table class="answer-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Device</th>
+          <th>Issue</th>
+          <th>Solution</th>
+        </tr>
+      </thead>
+      <tbody id="answerTableBody"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const ISSUES = [
+  "— Select Issue —",
+  "Battery performance",
+  "Burn-in",
+  "Cannot locate boot partition",
+  "Fuzzy image",
+  "Keystoning",
+  "Overheating",
+  "Swollen battery",
+  "Wrong input selected",
+];
+
+const SOLUTIONS = [
+  "— Select Solution —",
+  "Adjust display angle settings",
+  "Clean the lens",
+  "Disable overclocking in CPU",
+  "Enter BIOS and configure changes",
+  "Replacement required",
+  "Replace the screen",
+  "Switch display input",
+];
+
+const DEVICES = [
+  {
+    id: 1,
+    name: "Monitor (Display A)",
+    visualClass: "vis-burn-monitor",
+    emoji: "🖥️",
+    overlayText: "Ghost image visible on panel",
+    correctIssue: "Burn-in",
+    correctSolution: "Replace the screen",
+    hint: "You can see a permanent ghost image burned into the display.",
+  },
+  {
+    id: 2,
+    name: "Laptop (Unit B)",
+    visualClass: "vis-swollen",
+    emoji: "💻",
+    overlayText: "Chassis visibly warped / lifting",
+    correctIssue: "Swollen battery",
+    correctSolution: "Replacement required",
+    hint: "The laptop casing is bowing outward due to a swollen battery.",
+  },
+  {
+    id: 3,
+    name: "Laptop (Unit C)",
+    visualClass: "vis-boot-fail",
+    emoji: "💻",
+    overlayText: "PXE error — OS not found on boot",
+    correctIssue: "Cannot locate boot partition",
+    correctSolution: "Enter BIOS and configure changes",
+    hint: "PXE error on screen: Operating System not found.",
+  },
+  {
+    id: 4,
+    name: "Laptop (Unit D)",
+    visualClass: "vis-overheat",
+    emoji: "🌡️",
+    overlayText: "Thermal shutdown — temp 90°C+",
+    correctIssue: "Overheating",
+    correctSolution: "Disable overclocking in CPU",
+    hint: "Thermal shutdown message. CPU running hotter than spec — likely overclocked.",
+  },
+  {
+    id: 5,
+    name: "Smartphone",
+    visualClass: "vis-battery",
+    emoji: "📱",
+    overlayText: "Battery max capacity: 9%",
+    correctIssue: "Battery performance",
+    correctSolution: "Replacement required",
+    hint: "Battery health shows only 9% maximum capacity remaining.",
+  },
+  {
+    id: 6,
+    name: "Monitor (Display B)",
+    visualClass: "vis-no-signal",
+    emoji: "🖥️",
+    overlayText: "No signal detected on screen",
+    correctIssue: "Wrong input selected",
+    correctSolution: "Switch display input",
+    hint: "The display shows 'No Signal' — wrong video input is selected.",
+  },
+  {
+    id: 7,
+    name: "Projector (Unit A)",
+    visualClass: "vis-keystoning",
+    emoji: "📽️",
+    overlayText: "Trapezoidal distortion on projection",
+    correctIssue: "Keystoning",
+    correctSolution: "Adjust display angle settings",
+    hint: "Projected image appears trapezoidal — classic keystoning from improper angle.",
+  },
+  {
+    id: 8,
+    name: "Projector (Unit B)",
+    visualClass: "vis-fuzzy",
+    emoji: "📽️",
+    overlayText: "Blurry / out-of-focus image",
+    correctIssue: "Fuzzy image",
+    correctSolution: "Clean the lens",
+    hint: "Projected image is blurry and out of focus — lens needs cleaning.",
+  },
+  {
+    id: 9,
+    name: "Monitor (Display C)",
+    visualClass: "vis-burn-monitor2",
+    emoji: "🖥️",
+    overlayText: "Persistent image retention on panel",
+    correctIssue: "Burn-in",
+    correctSolution: "Replace the screen",
+    hint: "Another monitor showing burn-in — permanent ghost image on screen.",
+  },
+];
+
+// Visual SVG backgrounds per device
+const VISUAL_CONTENTS = {
+  "vis-burn-monitor": `
+    <svg width="100%" height="100%" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="180" fill="#0e0e1e"/>
+      <rect x="20" y="15" width="260" height="150" rx="4" fill="#12122a" stroke="#ff6020" stroke-width="1" stroke-opacity="0.3"/>
+      <!-- ghost image burn lines -->
+      <rect x="40" y="35" width="220" height="10" fill="rgba(255,90,30,0.08)" rx="2"/>
+      <rect x="40" y="55" width="180" height="8" fill="rgba(255,90,30,0.06)" rx="2"/>
+      <rect x="40" y="73" width="200" height="8" fill="rgba(255,90,30,0.07)" rx="2"/>
+      <rect x="40" y="91" width="160" height="8" fill="rgba(255,90,30,0.05)" rx="2"/>
+      <rect x="40" y="109" width="190" height="8" fill="rgba(255,90,30,0.06)" rx="2"/>
+      <text x="150" y="145" fill="rgba(255,100,40,0.5)" font-size="11" font-family="monospace" text-anchor="middle">BURN-IN ARTIFACT</text>
+    </svg>`,
+  "vis-swollen": `
+    <svg width="100%" height="100%" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="180" fill="#1a1200"/>
+      <!-- laptop top -->
+      <rect x="30" y="20" width="240" height="90" rx="4" fill="#222" stroke="#444" stroke-width="1.5"/>
+      <rect x="40" y="28" width="220" height="74" fill="#111"/>
+      <!-- screen -->
+      <rect x="50" y="35" width="200" height="60" fill="#0a0a0a"/>
+      <!-- keyboard base - warped -->
+      <path d="M20,130 Q150,118 280,130 L285,170 L15,170 Z" fill="#1c1c1c" stroke="#555" stroke-width="1"/>
+      <!-- warp highlight -->
+      <path d="M40,130 Q150,120 260,130" stroke="#f59e0b" stroke-width="1.5" fill="none" opacity="0.6"/>
+      <text x="150" y="162" fill="rgba(245,158,11,0.6)" font-size="10" font-family="monospace" text-anchor="middle">⚠ CHASSIS WARPING</text>
+    </svg>`,
+  "vis-boot-fail": `
+    <svg width="100%" height="100%" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="180" fill="#000"/>
+      <text x="14" y="28" fill="#aaa" font-size="9" font-family="monospace">Broadcom UNDI PXE-2.1 v12.2.2</text>
+      <text x="14" y="42" fill="#aaa" font-size="9" font-family="monospace">Copyright (C) 2000-2009 Broadcom Corp.</text>
+      <text x="14" y="56" fill="#aaa" font-size="9" font-family="monospace">Copyright (C) 1997-2000 Intel Corp.</text>
+      <text x="14" y="70" fill="#aaa" font-size="9" font-family="monospace">All rights reserved.</text>
+      <text x="14" y="90" fill="#ccc" font-size="9" font-family="monospace">PXE-E61: Media test failure, check cable</text>
+      <text x="14" y="104" fill="#ccc" font-size="9" font-family="monospace">PXE-M0F: Exiting Broadcom PXE ROM.</text>
+      <rect x="10" y="114" width="195" height="18" fill="none" stroke="#ddd" stroke-width="1.5"/>
+      <text x="14" y="127" fill="#eee" font-size="10" font-family="monospace">Operating System not found</text>
+      <text x="14" y="158" fill="rgba(255,255,255,0.3)" font-size="9" font-family="monospace">█</text>
+    </svg>`,
+  "vis-overheat": `
+    <svg width="100%" height="100%" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="180" fill="#0f0400"/>
+      <rect x="10" y="10" width="280" height="160" fill="#1a0800" rx="2"/>
+      <text x="150" y="38" fill="#ff6b35" font-size="12" font-family="monospace" text-anchor="middle">Thermal shutdown occurred</text>
+      <line x1="10" y1="44" x2="290" y2="44" stroke="#333" stroke-width="1"/>
+      <text x="16" y="62" fill="#ccc" font-size="8.5" font-family="monospace">The System BIOS has detected your notebook</text>
+      <text x="16" y="75" fill="#ccc" font-size="8.5" font-family="monospace">PC was shut down to avoid overheating.</text>
+      <text x="16" y="88" fill="#ccc" font-size="8.5" font-family="monospace">Overheating may occur if cooling vents</text>
+      <text x="16" y="101" fill="#ccc" font-size="8.5" font-family="monospace">are blocked or temp exceeds specification.</text>
+      <text x="16" y="120" fill="#f59e0b" font-size="9" font-family="monospace">System Temperature (90°C)</text>
+      <text x="16" y="136" fill="#aaa" font-size="9" font-family="monospace">ENTER – Continue Startup</text>
+      <!-- heat bars -->
+      <rect x="240" y="58" width="40" height="8" fill="rgba(255,107,53,0.15)" rx="1"/>
+      <rect x="240" y="70" width="40" height="8" fill="rgba(255,107,53,0.25)" rx="1"/>
+      <rect x="240" y="82" width="40" height="8" fill="rgba(255,107,53,0.35)" rx="1"/>
+      <rect x="240" y="94" width="40" height="8" fill="rgba(255,107,53,0.5)" rx="1"/>
+      <rect x="240" y="106" width="40" height="8" fill="rgba(255,107,53,0.7)" rx="1"/>
+    </svg>`,
+  "vis-battery": `
+    <svg width="100%" height="100%" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="180" fill="#0d0520"/>
+      <!-- Phone outline -->
+      <rect x="95" y="10" width="110" height="160" rx="14" fill="#1a1040" stroke="#333" stroke-width="2"/>
+      <rect x="100" y="16" width="100" height="148" rx="10" fill="#1e1848"/>
+      <!-- Status bar -->
+      <text x="150" y="35" fill="rgba(255,255,255,0.5)" font-size="9" font-family="sans-serif" text-anchor="middle">Battery Health</text>
+      <line x1="100" y1="40" x2="200" y2="40" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <!-- Battery capacity display -->
+      <text x="150" y="72" fill="#ef4444" font-size="28" font-weight="bold" font-family="sans-serif" text-anchor="middle">9%</text>
+      <text x="150" y="88" fill="rgba(255,255,255,0.4)" font-size="8" font-family="sans-serif" text-anchor="middle">Maximum Capacity</text>
+      <rect x="115" y="96" width="70" height="6" rx="3" fill="#1a1040"/>
+      <rect x="115" y="96" width="6" height="6" rx="3" fill="#ef4444"/>
+      <text x="150" y="120" fill="rgba(255,255,255,0.3)" font-size="8" font-family="sans-serif" text-anchor="middle">Cycle Count: 116</text>
+      <text x="150" y="135" fill="rgba(255,255,255,0.2)" font-size="7" font-family="sans-serif" text-anchor="middle">Mfg: Dec 2023</text>
+    </svg>`,
+  "vis-no-signal": `
+    <svg width="100%" height="100%" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="180" fill="#050505"/>
+      <!-- Monitor bezel -->
+      <rect x="10" y="10" width="280" height="160" rx="4" fill="#111" stroke="#222" stroke-width="2"/>
+      <rect x="16" y="16" width="268" height="148" fill="#050505"/>
+      <!-- No signal box -->
+      <rect x="85" y="68" width="130" height="44" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+      <text x="150" y="95" fill="rgba(255,255,255,0.35)" font-size="16" font-family="monospace" text-anchor="middle">No Signal</text>
+    </svg>`,
+  "vis-keystoning": `
+    <svg width="100%" height="100%" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="180" fill="#0a1428"/>
+      <!-- Correct rectangle (faded) -->
+      <rect x="40" y="30" width="220" height="120" rx="2" fill="none" stroke="rgba(0,212,255,0.2)" stroke-width="1" stroke-dasharray="4,4"/>
+      <!-- Keystoned (trapezoid) projection -->
+      <polygon points="80,25 240,30 260,155 60,150" fill="rgba(100,150,255,0.07)" stroke="rgba(100,150,255,0.5)" stroke-width="1.5"/>
+      <!-- Grid lines inside -->
+      <line x1="85" y1="57" x2="255" y2="60" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+      <line x1="82" y1="85" x2="257" y2="90" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+      <line x1="79" y1="113" x2="258" y2="120" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+      <text x="168" y="170" fill="rgba(255,107,53,0.6)" font-size="10" font-family="monospace" text-anchor="middle">KEYSTONING DETECTED</text>
+    </svg>`,
+  "vis-fuzzy": `
+    <svg width="100%" height="100%" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="blur">
+          <feGaussianBlur stdDeviation="3"/>
+        </filter>
+      </defs>
+      <rect width="300" height="180" fill="#111"/>
+      <!-- Blurry projected content -->
+      <g filter="url(#blur)">
+        <rect x="30" y="20" width="240" height="140" fill="#0a1f3d" rx="2"/>
+        <text x="150" y="65" fill="#4488ff" font-size="22" font-family="sans-serif" text-anchor="middle" font-weight="bold">Projector</text>
+        <text x="150" y="90" fill="#2255cc" font-size="14" font-family="sans-serif" text-anchor="middle">Settings</text>
+        <rect x="60" y="100" width="180" height="10" fill="rgba(255,255,255,0.1)" rx="2"/>
+        <rect x="60" y="118" width="120" height="8" fill="rgba(255,255,255,0.07)" rx="2"/>
+        <rect x="60" y="133" width="150" height="8" fill="rgba(255,255,255,0.07)" rx="2"/>
+      </g>
+      <text x="150" y="168" fill="rgba(255,255,255,0.3)" font-size="10" font-family="monospace" text-anchor="middle">IMAGE OUT OF FOCUS</text>
+    </svg>`,
+  "vis-burn-monitor2": `
+    <svg width="100%" height="100%" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="180" fill="#0e0e1e"/>
+      <rect x="20" y="15" width="260" height="150" rx="4" fill="#12122a" stroke="#ff6020" stroke-width="1" stroke-opacity="0.25"/>
+      <!-- ghost image (different pattern) -->
+      <text x="150" y="65" fill="rgba(255,80,20,0.15)" font-size="28" font-family="monospace" text-anchor="middle" font-weight="bold">MONITOR</text>
+      <text x="150" y="90" fill="rgba(255,80,20,0.1)" font-size="16" font-family="monospace" text-anchor="middle">to:exams</text>
+      <rect x="40" y="105" width="220" height="8" fill="rgba(255,90,30,0.07)" rx="2"/>
+      <rect x="40" y="120" width="180" height="6" fill="rgba(255,90,30,0.05)" rx="2"/>
+      <rect x="40" y="133" width="200" height="6" fill="rgba(255,90,30,0.06)" rx="2"/>
+      <text x="150" y="155" fill="rgba(255,100,40,0.4)" font-size="11" font-family="monospace" text-anchor="middle">BURN-IN ARTIFACT</text>
+    </svg>`,
+};
+
+function buildCards() {
+  const grid = document.getElementById('deviceGrid');
+  grid.innerHTML = '';
+
+  DEVICES.forEach(dev => {
+    const card = document.createElement('div');
+    card.className = 'device-card';
+    card.dataset.num = `#${String(dev.id).padStart(2,'0')}`;
+    card.id = `card-${dev.id}`;
+
+    const visual = document.createElement('div');
+    visual.className = `device-visual ${dev.visualClass}`;
+    visual.innerHTML = (VISUAL_CONTENTS[dev.visualClass] || `<span>${dev.emoji}</span>`) +
+      `<div class="overlay-text">${dev.overlayText}</div>`;
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    body.innerHTML = `
+      <div class="device-name">${dev.name}</div>
+      <div class="select-group">
+        <div>
+          <div class="select-label">Issue</div>
+          <select id="issue-${dev.id}">
+            ${ISSUES.map(i => `<option value="${i}">${i}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <div class="select-label">Solution</div>
+          <select id="solution-${dev.id}">
+            ${SOLUTIONS.map(s => `<option value="${s}">${s}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="feedback-row" id="feedback-${dev.id}"></div>
+    `;
+
+    card.appendChild(visual);
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+}
+
+function checkAnswers() {
+  let totalCorrect = 0;
+  const total = DEVICES.length * 2; // issue + solution each
+
+  DEVICES.forEach(dev => {
+    const issueVal = document.getElementById(`issue-${dev.id}`).value;
+    const solutionVal = document.getElementById(`solution-${dev.id}`).value;
+    const feedback = document.getElementById(`feedback-${dev.id}`);
+    const card = document.getElementById(`card-${dev.id}`);
+
+    const issueOk = issueVal === dev.correctIssue;
+    const solOk = solutionVal === dev.correctSolution;
+
+    feedback.innerHTML = '';
+
+    const chips = [
+      { ok: issueOk, label: issueOk ? 'Issue ✓' : 'Issue ✗' },
+      { ok: solOk, label: solOk ? 'Solution ✓' : 'Solution ✗' },
+    ];
+
+    chips.forEach(c => {
+      const chip = document.createElement('span');
+      chip.className = `chip ${c.ok ? 'chip-ok' : 'chip-err'}`;
+      chip.textContent = c.label;
+      feedback.appendChild(chip);
+    });
+
+    card.classList.remove('correct', 'wrong', 'partial');
+    if (issueOk && solOk) {
+      card.classList.add('correct');
+      totalCorrect += 2;
+    } else if (issueOk || solOk) {
+      card.classList.add('partial');
+      totalCorrect += 1;
+    } else {
+      card.classList.add('wrong');
+    }
+  });
+
+  const pct = Math.round((totalCorrect / total) * 100);
+  document.getElementById('scoreDisplay').textContent = `${pct}%`;
+
+  const banner = document.getElementById('resultBanner');
+  banner.classList.add('show');
+
+  const scoreEl = document.getElementById('resultScore');
+  const subEl = document.getElementById('resultSub');
+
+  let gradeClass, gradeMsg;
+  if (pct === 100) { gradeClass = 'grade-a'; gradeMsg = 'Perfect score! Excellent diagnostic skills.'; }
+  else if (pct >= 75) { gradeClass = 'grade-b'; gradeMsg = 'Good work — review the missed items.'; }
+  else if (pct >= 50) { gradeClass = 'grade-c'; gradeMsg = 'Keep studying — half correct.'; }
+  else { gradeClass = 'grade-f'; gradeMsg = 'Review the answer key below and try again.'; }
+
+  scoreEl.className = `result-score ${gradeClass}`;
+  scoreEl.textContent = `${totalCorrect} / ${total}`;
+  subEl.textContent = `${pct}% — ${gradeMsg}`;
+
+  // Show answer key
+  const key = document.getElementById('answerKey');
+  key.style.display = 'block';
+  const tbody = document.getElementById('answerTableBody');
+  tbody.innerHTML = DEVICES.map(d => `
+    <tr>
+      <td>${d.id}</td>
+      <td>${d.name}</td>
+      <td>${d.correctIssue}</td>
+      <td>${d.correctSolution}</td>
+    </tr>
+  `).join('');
+
+  banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetAll() {
+  DEVICES.forEach(dev => {
+    document.getElementById(`issue-${dev.id}`).value = ISSUES[0];
+    document.getElementById(`solution-${dev.id}`).value = SOLUTIONS[0];
+    document.getElementById(`feedback-${dev.id}`).innerHTML = '';
+    const card = document.getElementById(`card-${dev.id}`);
+    card.classList.remove('correct', 'wrong', 'partial');
+  });
+  document.getElementById('resultBanner').classList.remove('show');
+  document.getElementById('answerKey').style.display = 'none';
+  document.getElementById('scoreDisplay').textContent = '—';
+}
+
+buildCards();
+</script>
+</body>
+</html>

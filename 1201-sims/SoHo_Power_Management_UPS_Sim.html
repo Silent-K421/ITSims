@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    min-height: 100vh;
+    padding: 24px;
+    line-height: 1.5;
+  }
+
+  .container { max-width: 1600px; margin: 0 auto; }
+
+  header {
+    border-bottom: 2px solid #30363d;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header .titles h1 {
+    color: #58a6ff;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  header .titles h2 {
+    font-size: 26px;
+    color: #f0f6fc;
+    font-weight: 600;
+  }
+  header .domain-tag {
+    font-size: 11px;
+    color: #8b949e;
+    background: #161b22;
+    padding: 6px 12px;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .scenario {
+    background: #161b22;
+    border-left: 4px solid #58a6ff;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    border-radius: 4px;
+  }
+  .scenario h3 {
+    color: #58a6ff;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .scenario p { color: #c9d1d9; margin-bottom: 10px; font-size: 14px; }
+  .scenario p:last-child { margin-bottom: 0; }
+  .scenario .emphasis { color: #f0f6fc; font-weight: 600; }
+
+  .instructions {
+    background: #161b22;
+    border-left: 4px solid #d29922;
+    padding: 14px 22px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+  }
+  .instructions h3 {
+    color: #d29922;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .instructions ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 16px;
+  }
+  .instructions ul li {
+    font-size: 12px;
+    color: #8b949e;
+    padding: 3px 0 3px 12px;
+    border-left: 2px solid #30363d;
+  }
+  .instructions .note {
+    margin-top: 10px;
+    font-size: 11px;
+    color: #58a6ff;
+    font-style: italic;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 220px 1fr 360px;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: start;
+  }
+
+  .panel {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .panel-title {
+    font-size: 11px;
+    color: #58a6ff;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  /* Device tray */
+  .device-tray { position: sticky; top: 24px; }
+  .device {
+    background: #21262d;
+    border: 2px solid #30363d;
+    border-radius: 6px;
+    padding: 10px 8px;
+    margin-bottom: 8px;
+    cursor: grab;
+    transition: all 0.18s ease;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .device:hover:not(.placed) {
+    border-color: #58a6ff;
+    transform: translateX(2px);
+    box-shadow: 0 2px 8px rgba(88,166,255,0.15);
+  }
+  .device.dragging { opacity: 0.4; cursor: grabbing; }
+  .device.placed { opacity: 0.2; cursor: not-allowed; filter: grayscale(100%); pointer-events: none; }
+
+  .device-icon { width: 28px; height: 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .device-info { flex: 1; min-width: 0; }
+  .device-name { font-size: 12px; font-weight: 600; color: #f0f6fc; }
+  .device-type { font-size: 10px; color: #8b949e; letter-spacing: 0.3px; }
+
+  .device.critical { border-left: 3px solid #3fb950; }
+  .device.standard { border-left: 3px solid #d29922; }
+
+  .tray-legend {
+    font-size: 10px;
+    color: #8b949e;
+    padding: 8px;
+    background: #0d1117;
+    border-radius: 4px;
+    margin-top: 10px;
+    border: 1px dashed #30363d;
+    line-height: 1.5;
+  }
+  .tray-legend span { display: block; margin-bottom: 3px; }
+  .tray-legend .crit { color: #3fb950; font-weight: 600; }
+  .tray-legend .std { color: #d29922; font-weight: 600; }
+
+  /* Power sources area */
+  .power-area {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .power-source {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .power-source-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .power-source-icon {
+    width: 54px;
+    height: 54px;
+    background: linear-gradient(135deg, #1f6feb, #0969da);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(31,111,235,0.35);
+  }
+  .power-source-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f0f6fc;
+    letter-spacing: 0.5px;
+  }
+
+  .source-dropdown-wrapper {
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .source-dropdown-label {
+    font-size: 10px;
+    color: #8b949e;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .source-dropdown {
+    width: 100%;
+    background: #0d1117;
+    color: #e6edf3;
+    border: 2px solid #30363d;
+    padding: 6px 8px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .source-dropdown:hover { border-color: #58a6ff; }
+  .source-dropdown.correct { border-color: #238636; background: rgba(35,134,54,0.12); }
+  .source-dropdown.incorrect { border-color: #da3633; background: rgba(218,54,51,0.12); }
+  .source-dropdown-placeholder {
+    font-size: 10px;
+    color: #6e7681;
+    margin-top: 3px;
+    font-style: italic;
+    min-height: 14px;
+  }
+
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    width: 100%;
+    background: rgba(88, 166, 255, 0.05);
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #21262d;
+  }
+
+  .slot {
+    aspect-ratio: 1;
+    background: #21262d;
+    border: 2px dashed #484f58;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6e7681;
+    font-size: 20px;
+    font-weight: 300;
+    transition: all 0.2s ease;
+    position: relative;
+    min-height: 54px;
+  }
+  .slot.drag-over {
+    border-color: #58a6ff;
+    background: rgba(88,166,255,0.2);
+    transform: scale(1.05);
+    box-shadow: 0 0 10px rgba(88,166,255,0.4);
+  }
+  .slot.filled {
+    background: #21262d;
+    border-style: solid;
+    cursor: default;
+  }
+  .slot.filled.correct { border-color: #238636; background: rgba(35,134,54,0.18); }
+  .slot.filled.incorrect { border-color: #da3633; background: rgba(218,54,51,0.18); }
+
+  .placed-device-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    padding: 4px;
+  }
+  .placed-device-icon { width: 22px; height: 22px; }
+  .placed-device-label {
+    font-size: 8.5px;
+    color: #e6edf3;
+    text-align: center;
+    line-height: 1.1;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .remove-btn {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #da3633;
+    color: #fff;
+    border: 2px solid #161b22;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+    z-index: 2;
+  }
+  .remove-btn:hover { background: #f85149; transform: scale(1.1); }
+
+  /* Feedback panel */
+  .score-card {
+    background: linear-gradient(135deg, #21262d, #161b22);
+    padding: 14px;
+    border-radius: 6px;
+    text-align: center;
+    margin-bottom: 14px;
+    border: 1px solid #30363d;
+  }
+  .score-label { font-size: 10px; color: #8b949e; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; }
+  .score-value { font-size: 32px; color: #3fb950; font-weight: 700; margin-top: 4px; }
+  .score-subtext { font-size: 11px; color: #8b949e; margin-top: 2px; }
+
+  .feedback-list { max-height: 560px; overflow-y: auto; padding-right: 4px; }
+  .feedback-list::-webkit-scrollbar { width: 6px; }
+  .feedback-list::-webkit-scrollbar-track { background: #0d1117; }
+  .feedback-list::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+
+  .feedback-item {
+    background: #0d1117;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-left: 3px solid #484f58;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; } }
+  .feedback-item.correct { border-left-color: #238636; }
+  .feedback-item.incorrect { border-left-color: #da3633; }
+  .feedback-item.neutral { border-left-color: #58a6ff; }
+  .feedback-item h4 {
+    font-size: 12px;
+    margin-bottom: 6px;
+    color: #f0f6fc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .feedback-item.correct .status { background: #238636; color: #fff; }
+  .feedback-item.incorrect .status { background: #da3633; color: #fff; }
+  .feedback-item.neutral .status { background: #1f6feb; color: #fff; }
+  .feedback-item p { font-size: 12px; color: #8b949e; line-height: 1.55; }
+
+  .empty-state {
+    color: #8b949e;
+    font-size: 12px;
+    font-style: italic;
+    text-align: center;
+    padding: 24px 12px;
+    border: 1px dashed #30363d;
+    border-radius: 6px;
+  }
+
+  .completion-banner {
+    display: none;
+    background: linear-gradient(135deg, #1b4332, #0d1117);
+    border: 1px solid #238636;
+    padding: 12px 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    color: #3fb950;
+  }
+  .completion-banner.show { display: block; animation: fadeIn 0.3s ease; }
+  .completion-banner h4 { font-size: 13px; margin-bottom: 4px; }
+  .completion-banner p { font-size: 11px; color: #8b949e; }
+
+  footer {
+    text-align: center;
+    padding-top: 18px;
+    border-top: 1px solid #30363d;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  button {
+    background: #21262d;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    padding: 10px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.18s ease;
+  }
+  button:hover { background: #30363d; border-color: #58a6ff; color: #58a6ff; }
+  button.primary { background: #238636; border-color: #2ea043; color: #fff; }
+  button.primary:hover { background: #2ea043; color: #fff; border-color: #3fb950; }
+
+  @media (max-width: 1280px) {
+    .workspace { grid-template-columns: 1fr; }
+    .instructions ul { grid-template-columns: 1fr; }
+  }
+</style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor msdt:dt="string">Kevin Andiappen</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor>
+<mso:Order msdt:dt="string">165200.000000000</mso:Order>
+<mso:_ExtendedDescription msdt:dt="string"></mso:_ExtendedDescription>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author msdt:dt="string">Kevin Andiappen</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author>
+<mso:ComplianceAssetId msdt:dt="string"></mso:ComplianceAssetId>
+<mso:TriggerFlowInfo msdt:dt="string"></mso:TriggerFlowInfo>
+<mso:ContentTypeId msdt:dt="string">0x010100E61ED882FF9C6849B720224E9FDF0B04</mso:ContentTypeId>
+<mso:_SourceUrl msdt:dt="string"></mso:_SourceUrl>
+<mso:_SharedFileIndex msdt:dt="string"></mso:_SharedFileIndex>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="titles">
+      <h1>Performance-Based Question &middot; CompTIA A+ 220-1201</h1>
+      <h2>SOHO Power Protection and UPS Prioritization</h2>
+    </div>
+    <div class="domain-tag">Domain 1.0 &middot; Mobile Devices / Power Management</div>
+  </header>
+
+  <section class="scenario">
+    <h3>Scenario</h3>
+    <p>A customer recently experienced a power outage at a SOHO. The customer does not think the components are connected properly. <span class="emphasis">A print job continued running for several minutes after the power failed</span>, but the customer was not able to interact with the computer. Once the UPS stopped beeping, all functioning devices also turned off.</p>
+    <p>In case of a future power failure, the customer wants to have the most time available to <span class="emphasis">save cloud documents</span> and <span class="emphasis">shut down the computer without losing any data</span>.</p>
+  </section>
+
+  <section class="instructions">
+    <h3>Instructions</h3>
+    <ul>
+      <li>Drag each device from the tray onto any open outlet on the correct power source</li>
+      <li>Use the drop-down menus to select the power source for the Surge Protector and the UPS</li>
+      <li>Click the X on any placed device to remove it and return it to the tray</li>
+      <li>Each device may only be placed once</li>
+      <li>Feedback updates instantly with every action taken</li>
+      <li>Use Reset All to return to the starting state</li>
+    </ul>
+    <div class="note">Scoring is based on which power source a device is connected to. Any open slot within the correct power source counts as a correct answer.</div>
+  </section>
+
+  <section class="workspace">
+
+    <!-- DEVICE TRAY -->
+    <aside class="panel device-tray">
+      <div class="panel-title">Device Tray</div>
+
+      <div class="device critical" draggable="true" data-device="computer">
+        <div class="device-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="3" width="10" height="18" rx="1"/>
+            <line x1="9" y1="7" x2="15" y2="7"/>
+            <circle cx="12" cy="17" r="0.8" fill="#3fb950"/>
+          </svg>
+        </div>
+        <div class="device-info">
+          <div class="device-name">Computer</div>
+          <div class="device-type">Tower PC</div>
+        </div>
+      </div>
+
+      <div class="device critical" draggable="true" data-device="monitor">
+        <div class="device-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="13" rx="1"/>
+            <line x1="9" y1="20" x2="15" y2="20"/>
+            <line x1="12" y1="17" x2="12" y2="20"/>
+          </svg>
+        </div>
+        <div class="device-info">
+          <div class="device-name">Monitor</div>
+          <div class="device-type">Display</div>
+        </div>
+      </div>
+
+      <div class="device critical" draggable="true" data-device="wifi-router">
+        <div class="device-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="12" width="18" height="7" rx="1"/>
+            <line x1="7" y1="16" x2="7" y2="16.5"/>
+            <line x1="10" y1="16" x2="10" y2="16.5"/>
+            <path d="M7 8c1.5-1.5 3.5-2 5-2s3.5 0.5 5 2"/>
+            <path d="M9 10c1-1 2-1.2 3-1.2s2 0.2 3 1.2"/>
+          </svg>
+        </div>
+        <div class="device-info">
+          <div class="device-name">Wi-Fi Router</div>
+          <div class="device-type">LAN gateway</div>
+        </div>
+      </div>
+
+      <div class="device critical" draggable="true" data-device="cable-modem">
+        <div class="device-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="9" width="18" height="10" rx="1"/>
+            <line x1="7" y1="14" x2="9" y2="14"/>
+            <line x1="11" y1="14" x2="13" y2="14"/>
+            <circle cx="16" cy="14" r="0.6" fill="#3fb950"/>
+            <line x1="12" y1="5" x2="12" y2="9"/>
+          </svg>
+        </div>
+        <div class="device-info">
+          <div class="device-name">Cable Modem</div>
+          <div class="device-type">ISP uplink</div>
+        </div>
+      </div>
+
+      <div class="device standard" draggable="true" data-device="printer">
+        <div class="device-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d29922" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6,9 6,3 18,3 18,9"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="7"/>
+          </svg>
+        </div>
+        <div class="device-info">
+          <div class="device-name">Printer</div>
+          <div class="device-type">Peripheral</div>
+        </div>
+      </div>
+
+      <div class="device standard" draggable="true" data-device="scanner">
+        <div class="device-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d29922" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h20"/>
+            <path d="M3 12V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5"/>
+            <path d="M4 12v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>
+            <line x1="7" y1="16" x2="17" y2="16"/>
+          </svg>
+        </div>
+        <div class="device-info">
+          <div class="device-name">Scanner</div>
+          <div class="device-type">Peripheral</div>
+        </div>
+      </div>
+
+      <div class="tray-legend">
+        <span><span class="crit">Green</span> = critical during outage</span>
+        <span><span class="std">Amber</span> = non-critical peripheral</span>
+      </div>
+    </aside>
+
+    <!-- POWER SOURCES AREA -->
+    <div class="power-area">
+
+      <!-- SURGE PROTECTOR -->
+      <div class="power-source" data-source="surge">
+        <div class="power-source-header">
+          <div class="power-source-icon">
+            <svg width="30" height="38" viewBox="0 0 24 30" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round">
+              <rect x="3" y="2" width="18" height="26" rx="1.5" fill="rgba(255,255,255,0.1)"/>
+              <circle cx="9" cy="8" r="1.2" fill="#fff"/>
+              <circle cx="15" cy="8" r="1.2" fill="#fff"/>
+              <circle cx="9" cy="15" r="1.2" fill="#fff"/>
+              <circle cx="15" cy="15" r="1.2" fill="#fff"/>
+              <circle cx="9" cy="22" r="1.2" fill="#fff"/>
+              <circle cx="15" cy="22" r="1.2" fill="#fff"/>
+            </svg>
+          </div>
+          <div class="power-source-name">Surge Protector</div>
+        </div>
+
+        <div class="source-dropdown-wrapper">
+          <div class="source-dropdown-label">Power source:</div>
+          <select class="source-dropdown" data-dropdown="surge">
+            <option value="">Select power source</option>
+            <option value="wall">Wall outlet</option>
+            <option value="surge">Surge protector</option>
+            <option value="ups">UPS power</option>
+          </select>
+          <div class="source-dropdown-placeholder" id="surge-placeholder">Not selected</div>
+        </div>
+
+        <div class="slots-grid">
+          <div class="slot" data-slot="surge-1" data-area="surge">+</div>
+          <div class="slot" data-slot="surge-2" data-area="surge">+</div>
+          <div class="slot" data-slot="surge-3" data-area="surge">+</div>
+          <div class="slot" data-slot="surge-4" data-area="surge">+</div>
+          <div class="slot" data-slot="surge-5" data-area="surge">+</div>
+          <div class="slot" data-slot="surge-6" data-area="surge">+</div>
+        </div>
+      </div>
+
+      <!-- WALL OUTLET -->
+      <div class="power-source" data-source="wall">
+        <div class="power-source-header">
+          <div class="power-source-icon">
+            <svg width="34" height="38" viewBox="0 0 26 28" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round">
+              <rect x="3" y="3" width="20" height="22" rx="10" fill="rgba(255,255,255,0.1)"/>
+              <rect x="9" y="8" width="2" height="6" rx="0.5" fill="#fff"/>
+              <rect x="15" y="8" width="2" height="6" rx="0.5" fill="#fff"/>
+              <circle cx="13" cy="19" r="1.2" fill="#fff"/>
+            </svg>
+          </div>
+          <div class="power-source-name">Wall Outlet</div>
+        </div>
+
+        <div class="source-dropdown-wrapper">
+          <div class="source-dropdown-label" style="opacity: 0.5;">Power source:</div>
+          <select class="source-dropdown" disabled style="opacity: 0.4;">
+            <option>AC Mains (fixed)</option>
+          </select>
+          <div class="source-dropdown-placeholder">Direct from building power</div>
+        </div>
+
+        <div class="slots-grid">
+          <div class="slot" data-slot="wall-1" data-area="wall">+</div>
+          <div class="slot" data-slot="wall-2" data-area="wall">+</div>
+          <div class="slot" data-slot="wall-3" data-area="wall">+</div>
+          <div class="slot" data-slot="wall-4" data-area="wall">+</div>
+          <div class="slot" data-slot="wall-5" data-area="wall">+</div>
+          <div class="slot" data-slot="wall-6" data-area="wall">+</div>
+        </div>
+      </div>
+
+      <!-- UPS -->
+      <div class="power-source" data-source="ups">
+        <div class="power-source-header">
+          <div class="power-source-icon">
+            <svg width="30" height="38" viewBox="0 0 24 30" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round">
+              <rect x="3" y="2" width="18" height="26" rx="1.5" fill="rgba(255,255,255,0.1)"/>
+              <circle cx="8.5" cy="8" r="1" fill="#fff"/>
+              <circle cx="15.5" cy="8" r="1" fill="#fff"/>
+              <circle cx="8.5" cy="14" r="1" fill="#fff"/>
+              <circle cx="15.5" cy="14" r="1" fill="#fff"/>
+              <circle cx="8.5" cy="20" r="1" fill="#fff"/>
+              <circle cx="15.5" cy="20" r="1" fill="#fff"/>
+              <path d="M10 24.5 L12 26 L14.5 23" stroke="#fff" stroke-width="1.2" fill="none"/>
+            </svg>
+          </div>
+          <div class="power-source-name">UPS</div>
+        </div>
+
+        <div class="source-dropdown-wrapper">
+          <div class="source-dropdown-label">Power source:</div>
+          <select class="source-dropdown" data-dropdown="ups">
+            <option value="">Select power source</option>
+            <option value="wall">Wall outlet</option>
+            <option value="surge">Surge protector</option>
+            <option value="ups">UPS power</option>
+          </select>
+          <div class="source-dropdown-placeholder" id="ups-placeholder">Not selected</div>
+        </div>
+
+        <div class="slots-grid">
+          <div class="slot" data-slot="ups-1" data-area="ups">+</div>
+          <div class="slot" data-slot="ups-2" data-area="ups">+</div>
+          <div class="slot" data-slot="ups-3" data-area="ups">+</div>
+          <div class="slot" data-slot="ups-4" data-area="ups">+</div>
+          <div class="slot" data-slot="ups-5" data-area="ups">+</div>
+          <div class="slot" data-slot="ups-6" data-area="ups">+</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FEEDBACK PANEL -->
+    <aside class="panel">
+      <div class="panel-title">Live Feedback &middot; Teaching Notes</div>
+
+      <div class="score-card">
+        <div class="score-label">Correct Configuration Items</div>
+        <div class="score-value" id="scoreValue">0 / 8</div>
+        <div class="score-subtext" id="scoreSubtext">No actions taken yet</div>
+      </div>
+
+      <div class="completion-banner" id="completionBanner">
+        <h4>Configuration complete.</h4>
+        <p>All eight items are correct. The customer now has maximum runtime on critical devices during a future outage.</p>
+      </div>
+
+      <div class="feedback-list" id="feedbackList">
+        <div class="empty-state">Drag a device onto an outlet, or select a power source from a dropdown, to begin. Teaching notes appear here for every action.</div>
+      </div>
+    </aside>
+
+  </section>
+
+  <footer>
+    <button id="resetBtn">Reset All</button>
+    <button id="revealBtn" class="primary">Reveal Optimal Solution</button>
+  </footer>
+
+</div>
+
+<script>
+/* ==========================================================================
+   SOHO POWER MANAGEMENT PBQ
+   Scoring model: POSITION-AGNOSTIC within a power source.
+   Each slot carries a data-area attribute ("surge", "wall", or "ups").
+   A placement is evaluated purely by the slot's data-area vs. the device's
+   expected power source. The specific slot number (1-6) has NO effect on
+   scoring, feedback, or completion.
+   ========================================================================== */
+
+// Each device's correct POWER SOURCE (not a specific slot)
+const DEVICES = {
+  'computer':     { name: 'Computer',      correctSource: 'ups',   tier: 'critical' },
+  'monitor':      { name: 'Monitor',       correctSource: 'ups',   tier: 'critical' },
+  'wifi-router':  { name: 'Wi-Fi Router',  correctSource: 'ups',   tier: 'critical' },
+  'cable-modem':  { name: 'Cable Modem',   correctSource: 'ups',   tier: 'critical' },
+  'printer':      { name: 'Printer',       correctSource: 'surge', tier: 'standard' },
+  'scanner':      { name: 'Scanner',       correctSource: 'surge', tier: 'standard' }
+};
+
+// Power-chain correct answers for the dropdowns
+const POWER_CHAIN = {
+  surge: 'wall',   // Surge protector plugs into wall outlet
+  ups:   'surge'   // UPS plugs into the surge protector (customer requirement)
+};
+
+const SOURCE_LABELS = {
+  wall:  'Wall outlet',
+  surge: 'Surge protector',
+  ups:   'UPS power'
+};
+
+const AREA_NAMES = {
+  surge: 'Surge Protector',
+  wall:  'Wall Outlet',
+  ups:   'UPS'
+};
+
+// Runtime state
+const PLACEMENTS = {};      // slotId -> deviceId
+const DEVICE_TO_SLOT = {};  // deviceId -> slotId
+const DROPDOWNS = { surge: null, ups: null };
+
+// ---------- Drag and drop wiring ----------
+document.querySelectorAll('.device').forEach(dev => {
+  dev.addEventListener('dragstart', e => {
+    if (dev.classList.contains('placed')) { e.preventDefault(); return; }
+    e.dataTransfer.setData('text/plain', dev.dataset.device);
+    e.dataTransfer.effectAllowed = 'move';
+    dev.classList.add('dragging');
+  });
+  dev.addEventListener('dragend', () => dev.classList.remove('dragging'));
+});
+
+document.querySelectorAll('.slot').forEach(slot => {
+  slot.addEventListener('dragover', e => {
+    if (slot.classList.contains('filled')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    slot.classList.add('drag-over');
+  });
+  slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+  slot.addEventListener('drop', e => {
+    e.preventDefault();
+    slot.classList.remove('drag-over');
+    if (slot.classList.contains('filled')) return;
+    const deviceId = e.dataTransfer.getData('text/plain');
+    if (!deviceId) return;
+    placeDevice(deviceId, slot.dataset.slot);
+  });
+});
+
+// ---------- Dropdown handlers ----------
+document.querySelectorAll('.source-dropdown[data-dropdown]').forEach(dd => {
+  dd.addEventListener('change', () => {
+    const src = dd.dataset.dropdown;
+    const value = dd.value || null;
+    DROPDOWNS[src] = value;
+
+    dd.classList.remove('correct','incorrect');
+    if (value) {
+      const isCorrect = (POWER_CHAIN[src] === value);
+      dd.classList.add(isCorrect ? 'correct' : 'incorrect');
+      updatePlaceholderLabel(src, value, isCorrect);
+      addPowerSourceFeedback(src, value, isCorrect);
+    } else {
+      updatePlaceholderLabel(src, null, null);
+    }
+
+    updateScore();
+  });
+});
+
+function updatePlaceholderLabel(src, value, isCorrect) {
+  const el = document.getElementById(src + '-placeholder');
+  if (!el) return;
+  if (!value) { el.textContent = 'Not selected'; el.style.color = '#6e7681'; return; }
+  el.textContent = AREA_NAMES[src] + ' draws from: ' + SOURCE_LABELS[value];
+  el.style.color = isCorrect ? '#3fb950' : '#f85149';
+}
+
+// ---------- Device placement (POSITION-AGNOSTIC) ----------
+function placeDevice(deviceId, slotId) {
+  if (PLACEMENTS[slotId]) return;
+  if (DEVICE_TO_SLOT[deviceId]) return;
+
+  const slotEl = document.querySelector('.slot[data-slot="' + slotId + '"]');
+  const deviceEl = document.querySelector('.device[data-device="' + deviceId + '"]');
+  if (!slotEl || !deviceEl) return;
+
+  PLACEMENTS[slotId] = deviceId;
+  DEVICE_TO_SLOT[deviceId] = slotId;
+
+  // Scoring uses ONLY the slot's data-area (power source), never its number
+  const area = slotEl.dataset.area;
+  const isCorrect = (DEVICES[deviceId].correctSource === area);
+
+  slotEl.classList.remove('drag-over');
+  slotEl.classList.add('filled', isCorrect ? 'correct' : 'incorrect');
+  slotEl.innerHTML = buildSlotContent(deviceId, slotId);
+
+  deviceEl.classList.add('placed');
+  deviceEl.draggable = false;
+
+  addDeviceFeedback(deviceId, area, isCorrect);
+  updateScore();
+}
+
+function buildSlotContent(deviceId, slotId) {
+  const icon = document.querySelector('.device[data-device="' + deviceId + '"] .device-icon').innerHTML;
+  return (
+    '<button class="remove-btn" onclick="removeDevice(\'' + slotId + '\')" title="Remove">&times;</button>' +
+    '<div class="placed-device-content">' +
+      '<div class="placed-device-icon">' + icon + '</div>' +
+      '<div class="placed-device-label">' + DEVICES[deviceId].name + '</div>' +
+    '</div>'
+  );
+}
+
+function removeDevice(slotId) {
+  const deviceId = PLACEMENTS[slotId];
+  if (!deviceId) return;
+
+  const slotEl = document.querySelector('.slot[data-slot="' + slotId + '"]');
+  const deviceEl = document.querySelector('.device[data-device="' + deviceId + '"]');
+
+  slotEl.classList.remove('filled', 'correct', 'incorrect');
+  slotEl.textContent = '+';
+
+  deviceEl.classList.remove('placed');
+  deviceEl.draggable = true;
+
+  delete PLACEMENTS[slotId];
+  delete DEVICE_TO_SLOT[deviceId];
+
+  addNeutralFeedback(DEVICES[deviceId].name + ' removed',
+    'The ' + DEVICES[deviceId].name + ' has been returned to the device tray. Reposition it to the correct power source.');
+  updateScore();
+}
+
+// ---------- Teaching feedback ----------
+function addDeviceFeedback(deviceId, area, isCorrect) {
+  const device = DEVICES[deviceId];
+  const title = device.name + ' &rarr; ' + AREA_NAMES[area];
+  let text = '';
+
+  if (deviceId === 'computer') {
+    if (area === 'ups') text = 'CORRECT. The computer must stay alive long enough for the user to save cloud documents and perform a graceful shutdown. The UPS battery provides roughly 5 to 15 minutes of runtime, which is exactly the window the customer asked for. Without the computer on UPS, the session dies instantly when wall power fails and any unsaved work is lost.';
+    else if (area === 'surge') text = 'INCORRECT. A surge protector offers no backup power. The moment wall AC drops, the computer powers off immediately and anything unsaved is lost. Move the computer to the UPS so the user can save cloud documents and shut down cleanly.';
+    else text = 'INCORRECT. A raw wall outlet offers no surge protection and no backup. If lightning hits the mains, the PSU is exposed, and during an outage the computer powers off instantly. The computer belongs on the UPS.';
+  }
+  else if (deviceId === 'monitor') {
+    if (area === 'ups') text = 'CORRECT. The computer running without a display does the user no good. They need to see the screen in order to save cloud documents and navigate the shutdown process. Monitor pairs with computer on the UPS. Note: modern LED monitors draw relatively little power, so adding one to the UPS has minimal impact on runtime.';
+    else if (area === 'surge') text = 'INCORRECT. If wall power fails, the monitor goes black and the user cannot see the screen, making interactive recovery impossible even if the computer is on the UPS. Move the monitor to the UPS.';
+    else text = 'INCORRECT. Wall outlet gives no surge protection and no backup. The monitor must be on the UPS so the user can see the screen during the outage window.';
+  }
+  else if (deviceId === 'wifi-router') {
+    if (area === 'ups') text = 'CORRECT. Cloud documents live on remote servers. If the Wi-Fi router loses power, the LAN drops and the computer cannot reach the internet, even though the computer itself is still running. To save to OneDrive, Google Drive, iCloud, or any SaaS backup, the router must stay up.';
+    else if (area === 'surge') text = 'INCORRECT. When wall power fails, a router on the surge protector dies, Wi-Fi vanishes, and cloud save operations fail with a network error. Move the router to the UPS to preserve cloud connectivity during the outage.';
+    else text = 'INCORRECT. Placing the router on an unprotected wall outlet leaves it vulnerable to surges and it will die the instant power fails. Cloud access requires network. Move the router to the UPS.';
+  }
+  else if (deviceId === 'cable-modem') {
+    if (area === 'ups') text = 'CORRECT. The cable modem is the upstream link to the ISP. Without it, the router has no internet-side connection and cloud sync silently fails. Both modem and router must be on the UPS for cloud access to survive the outage window. Putting the router on UPS alone does not help if the modem is dark.';
+    else if (area === 'surge') text = 'INCORRECT. On surge protector only, the modem dies with wall power and the internet link goes down, even with the router still up. Move the modem to the UPS.';
+    else text = 'INCORRECT. On the wall outlet, the modem has no surge protection and no backup. It must be on the UPS so the ISP uplink stays active long enough to complete cloud saves.';
+  }
+  else if (deviceId === 'printer') {
+    if (area === 'surge') text = 'CORRECT. Printers, especially laser printers, draw very high current during warmup and page feed. Putting a printer on a UPS drains the battery rapidly and slashes runtime for truly critical devices. That is exactly what caused the symptom in the scenario (the print job continued but everything else died fast). Printers belong on the surge protector: spike protection without consuming UPS capacity.';
+    else if (area === 'ups') text = 'INCORRECT, and this is the mistake that caused the original symptoms. A print job that kept running is a clue the printer was on the UPS, burning through battery that should have been reserved for the computer, monitor, router, and modem. Move the printer to the surge protector.';
+    else text = 'INCORRECT. A wall outlet gives the printer no surge protection. Printers are sensitive to spikes. Place the printer on the surge protector.';
+  }
+  else if (deviceId === 'scanner') {
+    if (area === 'surge') text = 'CORRECT. Scanners are non-critical during a power outage. The user does not need to scan a document in order to save cloud files or shut down. Surge protection is appropriate: protects the device when power returns, without wasting UPS battery.';
+    else if (area === 'ups') text = 'INCORRECT. A scanner on the UPS consumes battery that should be reserved for devices needed during the outage window (computer, monitor, router, modem). Move the scanner to the surge protector.';
+    else text = 'INCORRECT. On a raw wall outlet the scanner has no protection against spikes. Place it on the surge protector.';
+  }
+
+  addFeedbackItem(title, text, isCorrect);
+}
+
+function addPowerSourceFeedback(src, value, isCorrect) {
+  const title = AREA_NAMES[src] + ' power source &rarr; ' + SOURCE_LABELS[value];
+  let text = '';
+
+  if (src === 'surge') {
+    if (value === 'wall') text = 'CORRECT. The surge protector is the first line of defense and must draw from building AC (wall outlet). It filters voltage spikes before they reach any downstream equipment, including the UPS.';
+    else if (value === 'surge') text = 'INVALID. A surge protector cannot plug into itself. This would create a logical loop with no external power source.';
+    else text = 'INCORRECT. The surge protector must be fed by the wall outlet so it can filter incoming mains voltage before anything downstream sees it. Select Wall outlet.';
+  } else if (src === 'ups') {
+    if (value === 'surge') text = 'CORRECT for this customer configuration. The UPS is chained behind the surge protector: Wall outlet &rarr; Surge protector &rarr; UPS &rarr; critical devices. Incoming surges are filtered before reaching the UPS battery electronics. Note: some UPS vendors recommend connecting the UPS directly to the wall instead, so always check the manufacturer documentation in production environments; this lab follows the customer-specified cascade.';
+    else if (value === 'wall') text = 'INCORRECT for this scenario. The customer wants the UPS to sit behind the surge protector so incoming spikes are filtered before hitting the UPS. Select Surge protector.';
+    else text = 'INVALID. A UPS cannot draw power from itself.';
+  }
+
+  addFeedbackItem(title, text, isCorrect);
+}
+
+function addNeutralFeedback(title, text) {
+  addFeedbackItem(title, text, null);
+}
+
+function addFeedbackItem(title, text, isCorrect) {
+  const list = document.getElementById('feedbackList');
+  const empty = list.querySelector('.empty-state');
+  if (empty) empty.remove();
+
+  let cls = 'neutral', status = 'INFO';
+  if (isCorrect === true)  { cls = 'correct'; status = 'CORRECT'; }
+  if (isCorrect === false) { cls = 'incorrect'; status = 'INCORRECT'; }
+
+  const item = document.createElement('div');
+  item.className = 'feedback-item ' + cls;
+  item.innerHTML =
+    '<h4>' + title + ' <span class="status">' + status + '</span></h4>' +
+    '<p>' + text + '</p>';
+  list.insertBefore(item, list.firstChild);
+}
+
+// ---------- Scoring (also POSITION-AGNOSTIC) ----------
+function updateScore() {
+  let correct = 0;
+  let totalActions = 0;
+
+  if (DROPDOWNS.surge) {
+    totalActions++;
+    if (DROPDOWNS.surge === POWER_CHAIN.surge) correct++;
+  }
+  if (DROPDOWNS.ups) {
+    totalActions++;
+    if (DROPDOWNS.ups === POWER_CHAIN.ups) correct++;
+  }
+
+  Object.entries(PLACEMENTS).forEach(([slotId, deviceId]) => {
+    totalActions++;
+    const slotEl = document.querySelector('.slot[data-slot="' + slotId + '"]');
+    const area = slotEl ? slotEl.dataset.area : null;
+    if (area && DEVICES[deviceId].correctSource === area) correct++;
+  });
+
+  document.getElementById('scoreValue').textContent = correct + ' / 8';
+  document.getElementById('scoreSubtext').textContent =
+    totalActions === 0 ? 'No actions taken yet' : (totalActions + ' of 8 actions logged');
+
+  const banner = document.getElementById('completionBanner');
+  if (correct === 8) banner.classList.add('show');
+  else banner.classList.remove('show');
+}
+
+// ---------- Reset ----------
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+function resetAll() {
+  Object.keys(PLACEMENTS).forEach(k => delete PLACEMENTS[k]);
+  Object.keys(DEVICE_TO_SLOT).forEach(k => delete DEVICE_TO_SLOT[k]);
+  DROPDOWNS.surge = null; DROPDOWNS.ups = null;
+
+  document.querySelectorAll('.slot').forEach(s => {
+    s.classList.remove('filled', 'correct', 'incorrect', 'drag-over');
+    s.textContent = '+';
+  });
+  document.querySelectorAll('.device').forEach(d => {
+    d.classList.remove('placed');
+    d.draggable = true;
+  });
+  document.querySelectorAll('.source-dropdown[data-dropdown]').forEach(dd => {
+    dd.value = '';
+    dd.classList.remove('correct', 'incorrect');
+  });
+  updatePlaceholderLabel('surge', null, null);
+  updatePlaceholderLabel('ups', null, null);
+
+  document.getElementById('scoreValue').textContent = '0 / 8';
+  document.getElementById('scoreSubtext').textContent = 'No actions taken yet';
+  document.getElementById('feedbackList').innerHTML =
+    '<div class="empty-state">Drag a device onto an outlet, or select a power source from a dropdown, to begin. Teaching notes appear here for every action.</div>';
+  document.getElementById('completionBanner').classList.remove('show');
+}
+
+// ---------- Reveal optimal solution ----------
+document.getElementById('revealBtn').addEventListener('click', () => {
+  resetAll();
+  const surgeDd = document.querySelector('.source-dropdown[data-dropdown="surge"]');
+  const upsDd = document.querySelector('.source-dropdown[data-dropdown="ups"]');
+
+  setTimeout(() => { surgeDd.value = 'wall'; surgeDd.dispatchEvent(new Event('change')); }, 100);
+  setTimeout(() => { upsDd.value = 'surge'; upsDd.dispatchEvent(new Event('change')); }, 400);
+
+  setTimeout(() => placeDevice('computer',    'ups-1'),   700);
+  setTimeout(() => placeDevice('monitor',     'ups-2'),   950);
+  setTimeout(() => placeDevice('wifi-router', 'ups-3'),  1200);
+  setTimeout(() => placeDevice('cable-modem', 'ups-4'),  1450);
+  setTimeout(() => placeDevice('printer',     'surge-1'),1700);
+  setTimeout(() => placeDevice('scanner',     'surge-2'),1950);
+});
+</script>
+</body>
+</html>

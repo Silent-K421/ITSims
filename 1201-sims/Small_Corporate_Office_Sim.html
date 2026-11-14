@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CompTIA A+ Core 1 (220-1201) – Network Troubleshooting PBQ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #0d1117;
+  --panel: #161b27;
+  --panel2: #1c2336;
+  --card: #202840;
+  --border: #2a3350;
+  --border2: #354060;
+  --accent: #f5a623;
+  --blue: #3b82f6;
+  --blue2: #1d4ed8;
+  --green: #22c55e;
+  --red: #ef4444;
+  --warn: #f59e0b;
+  --text: #e2e8f0;
+  --muted: #8b93a8;
+  --dim: #4a5568;
+  --header: #0a0e1a;
+  --terminal-bg: #000000;
+  --terminal-text: #e0e0e0;
+  --terminal-green: #00cc66;
+  --terminal-blue: #66aaff;
+  --terminal-yellow: #ffcc44;
+  --terminal-red: #ff5555;
+  --terminal-cyan: #44dddd;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 13px;
+  overflow: hidden;
+}
+
+/* ── TOP BAR ── */
+.top-bar {
+  background: var(--header);
+  border-bottom: 2px solid var(--accent);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  flex-shrink: 0;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo {
+  background: var(--accent); color: #000;
+  font-weight: 700; font-size: 11px;
+  padding: 3px 8px; border-radius: 2px; letter-spacing: 1px;
+}
+.brand-title { font-size: 14px; font-weight: 500; letter-spacing: 0.3px; }
+.exam-info { font-size: 11px; color: var(--muted); text-align: right; line-height: 1.5; }
+.exam-info strong { color: var(--accent); }
+
+.meta-bar {
+  background: #0f1520;
+  border-bottom: 1px solid var(--border);
+  padding: 6px 20px;
+  font-size: 11px;
+  color: var(--muted);
+  height: 30px;
+  flex-shrink: 0;
+}
+.meta-bar strong { color: var(--text); }
+
+/* ── MAIN LAYOUT ── */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── INTRO PANEL (left) ── */
+.intro-panel {
+  width: 340px;
+  min-width: 300px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.q-header {
+  background: var(--header);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.q-num { font-size: 11px; color: var(--accent); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.q-type { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+.q-body { padding: 14px 16px; }
+.scenario {
+  background: #1a2540;
+  border-left: 3px solid var(--blue);
+  border-radius: 0 4px 4px 0;
+  padding: 11px 13px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+.instructions-label {
+  font-size: 11px; font-weight: 700;
+  color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.8px; margin-bottom: 8px;
+}
+.instructions-list { list-style: none; }
+.instructions-list li {
+  display: flex; gap: 8px;
+  font-size: 12px; color: var(--muted);
+  margin-bottom: 7px; line-height: 1.5;
+}
+.step-num {
+  background: var(--border2); color: var(--text);
+  border-radius: 50%; width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+}
+
+/* Network diagram area */
+.network-diagram {
+  flex: 1;
+  background: #111827;
+  border-top: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 220px;
+}
+.diagram-svg { width: 100%; max-width: 290px; }
+
+/* Clickable device nodes */
+.device-node {
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.device-node:hover .device-icon rect,
+.device-node:hover .device-icon polygon { opacity: 0.8; }
+.device-node.active .node-ring { stroke: var(--accent); stroke-width: 2; opacity: 1; }
+
+.node-ring { opacity: 0; transition: opacity 0.2s; }
+.device-node:hover .node-ring { opacity: 0.4; }
+
+/* ── CENTER (network vis + sim content) ── */
+.center-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--panel2);
+}
+
+/* The big network canvas */
+.network-canvas {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #111827;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  min-height: 0;
+}
+.network-canvas svg { width: 100%; height: 100%; max-height: 350px; }
+
+/* ── DEVICE MODAL OVERLAY ── */
+.device-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.device-modal.show { display: flex; }
+
+.modal-window {
+  width: 660px;
+  max-width: 95vw;
+  max-height: 90vh;
+  background: #0f1520;
+  border: 2px solid var(--blue);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: popIn 0.18s ease;
+}
+@keyframes popIn { from { transform:scale(0.93); opacity:0; } to { transform:scale(1); opacity:1; } }
+
+.modal-header {
+  background: var(--blue2);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-title { font-weight: 700; font-size: 14px; color: #fff; }
+.modal-close {
+  background: none; border: none; color: #fff;
+  font-size: 18px; cursor: pointer; line-height: 1;
+  padding: 2px 6px; border-radius: 3px;
+  transition: background 0.15s;
+}
+.modal-close:hover { background: rgba(255,255,255,0.2); }
+
+.modal-tabs {
+  display: flex;
+  background: #0a0e1a;
+  border-bottom: 1px solid var(--border);
+}
+.modal-tab {
+  padding: 8px 18px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+.modal-tab.active { color: var(--text); border-bottom-color: var(--blue); }
+.modal-tab:hover:not(.active) { color: var(--text); }
+
+.modal-body { flex: 1; overflow-y: auto; }
+
+/* Terminal Tab */
+.terminal-pane {
+  background: var(--terminal-bg);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--terminal-text);
+  padding: 14px 16px;
+  line-height: 1.75;
+  min-height: 320px;
+  white-space: pre-wrap;
+}
+.t-label { color: var(--terminal-blue); }
+.t-val   { color: var(--terminal-yellow); }
+.t-ok    { color: var(--terminal-green); }
+.t-err   { color: var(--terminal-red); }
+.t-cmd   { color: var(--terminal-cyan); }
+.t-dim   { color: #555; }
+
+/* IPv4 Properties Tab */
+.ipv4-pane {
+  padding: 16px;
+  background: var(--panel2);
+}
+.ipv4-title {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.8px;
+  margin-bottom: 12px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.ipv4-row {
+  display: flex; align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  gap: 12px;
+}
+.ipv4-row:last-child { border-bottom: none; }
+.ipv4-key { color: var(--muted); width: 180px; flex-shrink: 0; }
+.ipv4-val { font-family: 'IBM Plex Mono', monospace; font-weight: 500; }
+.ipv4-val.err { color: var(--red); }
+.ipv4-val.ok  { color: var(--green); }
+.ipv4-val.warn { color: var(--warn); }
+
+/* ── RIGHT PANEL: REMEDIATION ── */
+.remediation-panel {
+  width: 340px;
+  min-width: 300px;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.rem-header {
+  background: var(--blue2);
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.3px;
+}
+.rem-body { padding: 14px; flex: 1; }
+
+/* Device selector */
+.rem-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 6px; font-weight: 600; }
+.rem-select {
+  width: 100%; background: #0d1525;
+  border: 1px solid var(--border2); border-radius: 4px;
+  color: var(--text); font-family: inherit; font-size: 12px;
+  padding: 7px 10px; cursor: pointer; outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b93a8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+  margin-bottom: 14px;
+}
+.rem-select:focus { border-color: var(--blue); }
+
+/* Remediation fields */
+.rem-section {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.rem-section-header {
+  background: #0d1525;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  border-bottom: 1px solid var(--border);
+}
+.rem-field { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.rem-field:last-child { border-bottom: none; }
+.rem-field-label { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+.rem-field-select {
+  width: 100%; background: #0d1525;
+  border: 1px solid var(--border2); border-radius: 4px;
+  color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 11.5px;
+  padding: 6px 28px 6px 8px; cursor: pointer; outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%238b93a8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+.rem-field-select:focus { border-color: var(--blue); }
+.rem-field-select.answered { border-color: #2e5080; color: #7ec0e8; }
+
+/* Inline explanation under a field */
+.field-explain {
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  display: none;
+}
+.field-explain.show { display: block; }
+.field-explain.correct { background: #0a2518; border: 1px solid #1e6040; color: #5dca8a; }
+.field-explain.incorrect { background: #2a0d0d; border: 1px solid #6a1a1a; color: #e07070; }
+.field-explain strong { font-weight: 700; }
+
+/* Issue dropdown */
+.issue-explain {
+  margin-top: 6px; padding: 7px 9px; border-radius: 4px;
+  font-size: 11.5px; line-height: 1.55; display: none;
+}
+.issue-explain.show { display: block; background: #1a2540; border: 1px solid #2e4080; color: #8ab8e8; }
+
+/* Progress / submit */
+.rem-progress {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.rem-progress strong { color: var(--text); }
+
+.btn-submit {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 0;
+  background: var(--blue2);
+  border: none; border-radius: 5px;
+  color: #fff; font-family: inherit;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.3px;
+  transition: all 0.2s;
+}
+.btn-submit:hover:not(:disabled) { background: #1e40af; transform: translateY(-1px); }
+.btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-reset {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 0;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--muted); font-family: inherit;
+  font-size: 12px; border-radius: 5px; cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-reset:hover { border-color: var(--text); color: var(--text); }
+
+/* ── RESULT MODAL ── */
+.result-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: none; align-items: center; justify-content: center; z-index: 300;
+}
+.result-overlay.show { display: flex; }
+.result-box {
+  background: var(--panel2);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  width: 580px; max-width: 95vw;
+  max-height: 90vh; overflow-y: auto;
+  padding: 28px 30px;
+  animation: popIn 0.2s ease;
+}
+.result-icon { font-size: 40px; margin-bottom: 12px; }
+.result-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.result-score { font-size: 32px; font-weight: 700; color: var(--accent); margin-bottom: 16px; }
+.result-device {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.result-device-name { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 13px; }
+.result-row { display: flex; gap: 8px; margin-bottom: 3px; align-items: flex-start; }
+.result-icon-sm { flex-shrink: 0; }
+.result-expl { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; padding-top: 6px; border-top: 1px solid var(--border); }
+.btn-close-result {
+  margin-top: 18px;
+  width: 100%; padding: 10px;
+  background: var(--blue2); border: none; border-radius: 6px;
+  color: #fff; font-family: inherit; font-weight: 600;
+  font-size: 14px; cursor: pointer;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="brand">
+    <div class="logo">CompTIA</div>
+    <div class="brand-title">A+ Core 1 (220-1201) Practice PBQ</div>
+  </div>
+  <div class="exam-info">
+    <strong>Question 3 of 20</strong> &nbsp;|&nbsp; Simulation (PBQ)<br>
+    Network troubleshooting — corporate office
+  </div>
+</div>
+<div class="meta-bar">
+  Question Type: <strong>Performance-Based (Simulation)</strong> &nbsp;|&nbsp; Topic: <strong>Networking – IP Configuration &amp; Troubleshooting</strong>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LEFT: Question panel -->
+  <div class="intro-panel">
+    <div class="q-header">
+      <div class="q-num">Question 3 &nbsp;·&nbsp; Simulation</div>
+      <div class="q-type">Performance-Based Question (PBQ)</div>
+    </div>
+    <div class="q-body">
+      <div class="scenario">
+        A third-party contractor recently installed a new switch, router, and cabling for a small corporate office. After the installation, users started experiencing issues connecting to resources over the network.
+      </div>
+      <div class="instructions-label">Instructions</div>
+      <ul class="instructions-list">
+        <li><span class="step-num">1</span><span>Click on any device in the network diagram to open its command terminal and IPv4 properties.</span></li>
+        <li><span class="step-num">2</span><span>Use the <strong>Remediation</strong> panel on the right to select each device, identify the issue, and apply the correct fix.</span></li>
+        <li><span class="step-num">3</span><span>For each device, choose the correct <strong>IP address</strong>, <strong>subnet mask (CIDR)</strong>, <strong>default gateway</strong>, and <strong>DHCP setting</strong>.</span></li>
+        <li><span class="step-num">4</span><span>Click <strong>Submit Answer</strong> when all devices are configured.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CENTER: Network diagram -->
+  <div class="center-area">
+    <div class="network-canvas">
+      <svg viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+
+        <!-- Background grid -->
+        <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+          <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#1a2540" stroke-width="0.5"/>
+        </pattern>
+        <rect width="600" height="340" fill="url(#grid)" opacity="0.5"/>
+
+        <!-- Connection lines -->
+        <!-- Router to Switch -->
+        <line x1="300" y1="80" x2="300" y2="145" stroke="#2a4070" stroke-width="2" stroke-dasharray="4,3"/>
+        <!-- Switch to Server1 -->
+        <line x1="250" y1="175" x2="100" y2="255" stroke="#2a4070" stroke-width="2" stroke-dasharray="4,3"/>
+        <!-- Switch to Server2 -->
+        <line x1="270" y1="180" x2="170" y2="255" stroke="#2a4070" stroke-width="2" stroke-dasharray="4,3"/>
+        <!-- Switch to PC1 -->
+        <line x1="330" y1="180" x2="410" y2="255" stroke="#2a4070" stroke-width="2" stroke-dasharray="4,3"/>
+        <!-- Switch to PC2 -->
+        <line x1="350" y1="175" x2="510" y2="255" stroke="#2a4070" stroke-width="2" stroke-dasharray="4,3"/>
+
+        <!-- ROUTER -->
+        <g onclick="openDevice('router')" style="cursor:pointer">
+          <circle cx="300" cy="52" r="26" fill="none" stroke="#2a4070" stroke-width="1.5" opacity="0.5"/>
+          <rect x="278" y="36" width="44" height="28" rx="5" fill="#1d4ed8" opacity="0.9"/>
+          <rect x="282" y="42" width="36" height="6" rx="2" fill="#60a5fa" opacity="0.6"/>
+          <circle cx="288" cy="52" r="2" fill="#22c55e"/>
+          <circle cx="296" cy="52" r="2" fill="#22c55e"/>
+          <circle cx="304" cy="52" r="2" fill="#22c55e"/>
+          <circle cx="312" cy="52" r="2" fill="#94a3b8"/>
+          <!-- wifi arcs -->
+          <path d="M295,35 Q300,30 305,35" fill="none" stroke="#60a5fa" stroke-width="1.5"/>
+          <path d="M290,31 Q300,24 310,31" fill="none" stroke="#60a5fa" stroke-width="1.5" opacity="0.6"/>
+          <text x="300" y="78" text-anchor="middle" font-family="IBM Plex Sans" font-size="10" fill="#8b93a8">Router</text>
+          <text x="300" y="89" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4a5568">192.168.1.50</text>
+        </g>
+
+        <!-- SWITCH -->
+        <g onclick="openDevice('switch')" style="cursor:pointer">
+          <rect x="260" y="148" width="80" height="32" rx="4" fill="#1a2540" stroke="#334155" stroke-width="1.5"/>
+          <!-- ports -->
+          <rect x="266" y="155" width="6" height="10" rx="1" fill="#22c55e" opacity="0.8"/>
+          <rect x="276" y="155" width="6" height="10" rx="1" fill="#22c55e" opacity="0.8"/>
+          <rect x="286" y="155" width="6" height="10" rx="1" fill="#22c55e" opacity="0.8"/>
+          <rect x="296" y="155" width="6" height="10" rx="1" fill="#22c55e" opacity="0.8"/>
+          <rect x="306" y="155" width="6" height="10" rx="1" fill="#ef4444" opacity="0.8"/>
+          <rect x="316" y="155" width="6" height="10" rx="1" fill="#94a3b8" opacity="0.4"/>
+          <rect x="326" y="155" width="6" height="10" rx="1" fill="#94a3b8" opacity="0.4"/>
+          <text x="300" y="196" text-anchor="middle" font-family="IBM Plex Sans" font-size="10" fill="#8b93a8">Switch</text>
+        </g>
+
+        <!-- SERVER 1 -->
+        <g id="node-server1" onclick="openDevice('server1')" style="cursor:pointer">
+          <circle cx="95" cy="262" r="32" fill="none" stroke="#f5a623" stroke-width="0" id="ring-server1" opacity="0"/>
+          <rect x="78" y="242" width="34" height="44" rx="3" fill="#1e3a5f" stroke="#2d5fa0" stroke-width="1.5"/>
+          <rect x="82" y="246" width="26" height="18" rx="2" fill="#0d1f40"/>
+          <circle cx="95" cy="275" r="4" fill="#22c55e" opacity="0.7"/>
+          <rect x="82" y="268" width="26" height="4" rx="1" fill="#1e3a5f"/>
+          <text x="95" y="299" text-anchor="middle" font-family="IBM Plex Sans" font-size="10" fill="#8b93a8">Server 1</text>
+          <text x="95" y="310" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#4a5568">192.168.1.1</text>
+        </g>
+
+        <!-- SERVER 2 -->
+        <g id="node-server2" onclick="openDevice('server2')" style="cursor:pointer">
+          <rect x="153" y="242" width="34" height="44" rx="3" fill="#1e3a5f" stroke="#2d5fa0" stroke-width="1.5"/>
+          <rect x="157" y="246" width="26" height="18" rx="2" fill="#0d1f40"/>
+          <circle cx="170" cy="275" r="4" fill="#22c55e" opacity="0.7"/>
+          <rect x="157" y="268" width="26" height="4" rx="1" fill="#1e3a5f"/>
+          <text x="170" y="299" text-anchor="middle" font-family="IBM Plex Sans" font-size="10" fill="#8b93a8">Server 2</text>
+          <text x="170" y="310" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#4a5568">192.168.1.2</text>
+        </g>
+
+        <!-- PC 1 -->
+        <g id="node-pc1" onclick="openDevice('pc1')" style="cursor:pointer">
+          <!-- monitor -->
+          <rect x="380" y="248" width="46" height="32" rx="3" fill="#1e3a5f" stroke="#2d5fa0" stroke-width="1.5"/>
+          <rect x="384" y="252" width="38" height="22" rx="1" fill="#0d1f40"/>
+          <!-- stand -->
+          <rect x="399" y="280" width="8" height="6" rx="1" fill="#2d5fa0"/>
+          <rect x="393" y="285" width="20" height="3" rx="1" fill="#2d5fa0"/>
+          <!-- tower beside -->
+          <rect x="432" y="252" width="18" height="36" rx="2" fill="#1a2e50" stroke="#2d5fa0" stroke-width="1"/>
+          <circle cx="441" cy="262" r="3" fill="#22c55e" opacity="0.7"/>
+          <rect x="435" y="268" width="12" height="2" rx="1" fill="#0d1f40"/>
+          <text x="415" y="305" text-anchor="middle" font-family="IBM Plex Sans" font-size="10" fill="#8b93a8">PC 1</text>
+          <text x="415" y="316" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#4a5568">192.168.1.1</text>
+        </g>
+
+        <!-- PC 2 -->
+        <g id="node-pc2" onclick="openDevice('pc2')" style="cursor:pointer">
+          <rect x="482" y="248" width="46" height="32" rx="3" fill="#1e3a5f" stroke="#2d5fa0" stroke-width="1.5"/>
+          <rect x="486" y="252" width="38" height="22" rx="1" fill="#0d1f40"/>
+          <rect x="501" y="280" width="8" height="6" rx="1" fill="#2d5fa0"/>
+          <rect x="495" y="285" width="20" height="3" rx="1" fill="#2d5fa0"/>
+          <rect x="534" y="252" width="18" height="36" rx="2" fill="#1a2e50" stroke="#2d5fa0" stroke-width="1"/>
+          <circle cx="543" cy="262" r="3" fill="#22c55e" opacity="0.7"/>
+          <rect x="537" y="268" width="12" height="2" rx="1" fill="#0d1f40"/>
+          <text x="517" y="305" text-anchor="middle" font-family="IBM Plex Sans" font-size="10" fill="#8b93a8">PC 2</text>
+          <text x="517" y="316" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#4a5568">192.168.1.20</text>
+        </g>
+
+        <!-- Legend -->
+        <g transform="translate(14,14)">
+          <rect width="130" height="36" rx="3" fill="#0a0e1a" stroke="#1a2540" stroke-width="1"/>
+          <circle cx="14" cy="12" r="4" fill="#22c55e"/>
+          <text x="24" y="16" font-family="IBM Plex Sans" font-size="9" fill="#8b93a8">Online / No issue</text>
+          <circle cx="14" cy="26" r="4" fill="#ef4444"/>
+          <text x="24" y="30" font-family="IBM Plex Sans" font-size="9" fill="#8b93a8">Misconfigured</text>
+        </g>
+
+        <!-- Click hint -->
+        <text x="300" y="330" text-anchor="middle" font-family="IBM Plex Sans" font-size="9.5" fill="#2a3a5a">Click any device to inspect</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- RIGHT: Remediation panel -->
+  <div class="remediation-panel">
+    <div class="rem-header">🔧 Remediation</div>
+    <div class="rem-body">
+      <div class="rem-label">Select Device</div>
+      <select class="rem-select" id="rem-device-select" onchange="loadDevice(this.value)">
+        <option value="">— Select device —</option>
+        <option value="pc1">PC 1</option>
+        <option value="pc2">PC 2</option>
+        <option value="server1">Server 1</option>
+        <option value="server2">Server 2</option>
+      </select>
+
+      <div id="rem-fields" style="display:none">
+
+        <!-- Issue Identification -->
+        <div class="rem-section">
+          <div class="rem-section-header">Issue Identification</div>
+          <div class="rem-field">
+            <div class="rem-field-label">What is the problem with this device?</div>
+            <select class="rem-field-select" id="sel-issue" onchange="handleIssue(this)">
+              <option value="">— Select issue —</option>
+            </select>
+            <div class="issue-explain" id="explain-issue"></div>
+          </div>
+        </div>
+
+        <!-- IP Configuration Fix -->
+        <div class="rem-section">
+          <div class="rem-section-header">IP Configuration Fix</div>
+
+          <div class="rem-field">
+            <div class="rem-field-label">IP Address</div>
+            <select class="rem-field-select" id="sel-ip" onchange="handleField('ip', this)">
+              <option value="">— Select IP address —</option>
+            </select>
+            <div class="field-explain" id="explain-ip"></div>
+          </div>
+
+          <div class="rem-field">
+            <div class="rem-field-label">Subnet Mask (CIDR Notation)</div>
+            <select class="rem-field-select" id="sel-cidr" onchange="handleField('cidr', this)">
+              <option value="">— Select subnet mask —</option>
+              <option value="/8 — 255.0.0.0">/8 — 255.0.0.0</option>
+              <option value="/16 — 255.255.0.0">/16 — 255.255.0.0</option>
+              <option value="/24 — 255.255.255.0">/24 — 255.255.255.0</option>
+            </select>
+            <div class="field-explain" id="explain-cidr"></div>
+          </div>
+
+          <div class="rem-field">
+            <div class="rem-field-label">Default Gateway</div>
+            <select class="rem-field-select" id="sel-gw" onchange="handleField('gw', this)">
+              <option value="">— Select gateway —</option>
+              <option value="192.168.1.50">192.168.1.50</option>
+              <option value="192.168.1.1">192.168.1.1</option>
+              <option value="192.168.1.254">192.168.1.254</option>
+            </select>
+            <div class="field-explain" id="explain-gw"></div>
+          </div>
+
+          <div class="rem-field">
+            <div class="rem-field-label">DHCP Setting</div>
+            <select class="rem-field-select" id="sel-dhcp" onchange="handleField('dhcp', this)">
+              <option value="">— Select DHCP setting —</option>
+              <option value="Enabled">Enabled</option>
+              <option value="Disabled">Disabled</option>
+            </select>
+            <div class="field-explain" id="explain-dhcp"></div>
+          </div>
+        </div>
+
+        <div class="rem-progress" id="rem-progress">
+          Configured: <strong id="rem-done">0</strong> / <strong>4</strong> devices
+        </div>
+      </div>
+
+      <button class="btn-submit" id="btn-submit" onclick="submitAll()" disabled>Submit Answer</button>
+      <button class="btn-reset" onclick="resetAll()">↺ &nbsp;Reset All</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- DEVICE MODAL -->
+<div class="device-modal" id="device-modal">
+  <div class="modal-window">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">PC 1</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <div class="modal-tab active" onclick="switchModalTab('terminal', this)">Command terminal</div>
+      <div class="modal-tab" onclick="switchModalTab('ipv4', this)">IPv4 properties</div>
+    </div>
+    <div class="modal-body">
+      <div id="modal-terminal" class="terminal-pane"></div>
+      <div id="modal-ipv4" class="ipv4-pane" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="result-overlay" id="result-overlay">
+  <div class="result-box">
+    <div class="result-icon" id="res-icon">🎯</div>
+    <div class="result-title" id="res-title">Results</div>
+    <div class="result-score" id="res-score">0 / 16</div>
+    <div id="res-devices"></div>
+    <button class="btn-close-result" onclick="closeResult()">Try Again</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   DEVICE DATA
+═══════════════════════════════════════════════ */
+const DEVICES = {
+  pc1: {
+    name: 'PC 1',
+    /* What's shown in the terminal — intentionally wrong */
+    ip:      '192.168.1.1',
+    mask:    '255.255.255.0',
+    gw:      '192.168.1.50',
+    dns:     '192.168.1.1',
+    dhcp:    'No',
+    mac:     'E1:7C:5C:D4:57:79',
+    host:    'PC1',
+    /* Correct answers */
+    correct: {
+      issue: 'Duplicate IP address — conflicts with Server 1',
+      ip:    '192.168.1.12',
+      cidr:  '/24 — 255.255.255.0',
+      gw:    '192.168.1.50',
+      dhcp:  'Enabled'
+    },
+    issues: [
+      'Duplicate IP address — conflicts with Server 1',
+      'Incorrect subnet mask',
+      'Incorrect default gateway',
+      'No issue — device is configured correctly'
+    ],
+    ips: ['172.16.0.12','10.0.0.12','192.168.1.12'],
+    explains: {
+      issue: {
+        'Duplicate IP address — conflicts with Server 1':
+          '<strong>✅ Correct.</strong> PC 1 is assigned 192.168.1.1 — the same address as Server 1. Duplicate IPs cause ARP conflicts and packet loss for both devices.',
+        'Incorrect subnet mask':
+          '<strong>❌ Incorrect.</strong> The subnet mask (255.255.255.0) is actually correct for this Class C network. The problem is the IP address.',
+        'Incorrect default gateway':
+          '<strong>❌ Incorrect.</strong> The gateway (192.168.1.50) matches the router. The real problem is the duplicate IP address.',
+        'No issue — device is configured correctly':
+          '<strong>❌ Incorrect.</strong> PC 1 has a duplicate IP (192.168.1.1) that conflicts with Server 1.'
+      },
+      ip: {
+        '192.168.1.12': '<strong>✅ Correct.</strong> 192.168.1.12 is unique on this subnet and resolves the duplicate IP conflict.',
+        default: '<strong>❌ Incorrect.</strong> This IP is either already used or outside the expected range. Choose a unique address in the 192.168.1.x subnet.'
+      },
+      cidr: {
+        '/24 — 255.255.255.0': '<strong>✅ Correct.</strong> /24 (255.255.255.0) is the standard Class C mask. It allows 254 hosts on the 192.168.1.0 network — appropriate for this office LAN.',
+        default: '<strong>❌ Incorrect.</strong> This network uses 192.168.1.x addresses which are Class C. The correct mask is /24 (255.255.255.0).'
+      },
+      gw: {
+        '192.168.1.50': '<strong>✅ Correct.</strong> The router is at 192.168.1.50 — all devices must point their gateway here to route traffic off-subnet.',
+        default: '<strong>❌ Incorrect.</strong> The gateway must be the router IP: 192.168.1.50.'
+      },
+      dhcp: {
+        'Enabled': '<strong>✅ Correct.</strong> PCs should use DHCP so addresses are automatically assigned and managed by the server, preventing manual misconfiguration.',
+        'Disabled': '<strong>❌ Incorrect.</strong> Servers use static IPs, but PCs benefit from DHCP to avoid conflicts like this one.'
+      }
+    }
+  },
+
+  pc2: {
+    name: 'PC 2',
+    ip:   '192.168.1.20',
+    mask: '255.255.255.0',
+    gw:   '192.168.1.50',
+    dns:  '192.168.1.1',
+    dhcp: 'Yes',
+    mac:  'B3:2A:14:F7:88:CC',
+    host: 'PC2',
+    correct: {
+      issue: 'No issue — device is configured correctly',
+      ip:    '192.168.1.20',
+      cidr:  '/24 — 255.255.255.0',
+      gw:    '192.168.1.50',
+      dhcp:  'Enabled'
+    },
+    issues: [
+      'No issue — device is configured correctly',
+      'Duplicate IP address',
+      'Incorrect subnet mask',
+      'Incorrect default gateway'
+    ],
+    ips: ['172.16.0.20','10.0.0.20','192.168.1.20'],
+    explains: {
+      issue: {
+        'No issue — device is configured correctly':
+          '<strong>✅ Correct.</strong> PC 2 has a unique IP (192.168.1.20), correct mask (/24), and the right gateway (192.168.1.50). No changes needed.',
+        default: '<strong>❌ Incorrect.</strong> PC 2 is correctly configured. IP, mask, and gateway are all valid.'
+      },
+      ip: {
+        '192.168.1.20': '<strong>✅ Correct.</strong> PC 2\'s current IP (192.168.1.20) is already correct — no change needed.',
+        default: '<strong>❌ Incorrect.</strong> PC 2\'s IP (192.168.1.20) is correct. No change is needed.'
+      },
+      cidr: {
+        '/24 — 255.255.255.0': '<strong>✅ Correct.</strong> /24 is the correct mask for this Class C LAN.',
+        default: '<strong>❌ Incorrect.</strong> The correct mask is /24 (255.255.255.0) for this 192.168.1.x network.'
+      },
+      gw: {
+        '192.168.1.50': '<strong>✅ Correct.</strong> Router at 192.168.1.50 is the correct gateway.',
+        default: '<strong>❌ Incorrect.</strong> The gateway must be 192.168.1.50 (the router).'
+      },
+      dhcp: {
+        'Enabled': '<strong>✅ Correct.</strong> PCs should use DHCP. PC 2 already has DHCP enabled — no change needed.',
+        'Disabled': '<strong>❌ Incorrect.</strong> PCs should use DHCP for automatic address management. PC 2 already correctly uses DHCP.'
+      }
+    }
+  },
+
+  server1: {
+    name: 'Server 1',
+    ip:   '192.168.1.1',
+    mask: '255.255.255.255',
+    gw:   '192.168.1.50',
+    dns:  '127.0.0.1',
+    dhcp: 'No',
+    mac:  'AA:BB:CC:11:22:33',
+    host: 'SRV1',
+    correct: {
+      issue: 'Incorrect subnet mask — /32 instead of /24',
+      ip:    '192.168.1.1',
+      cidr:  '/24 — 255.255.255.0',
+      gw:    '192.168.1.50',
+      dhcp:  'Disabled'
+    },
+    issues: [
+      'Incorrect subnet mask — /32 instead of /24',
+      'Duplicate IP address',
+      'Incorrect default gateway',
+      'No issue — device is configured correctly'
+    ],
+    ips: ['172.16.0.1','10.0.0.1','192.168.1.1'],
+    explains: {
+      issue: {
+        'Incorrect subnet mask — /32 instead of /24':
+          '<strong>✅ Correct.</strong> Server 1 has a /32 mask (255.255.255.255) — a host route that means no host is considered local. All traffic is routed instead of switching locally, breaking LAN communication.',
+        default: '<strong>❌ Incorrect.</strong> Server 1\'s problem is its subnet mask: 255.255.255.255 (/32). This is a host route — it prevents Server 1 from communicating with any other local device directly.'
+      },
+      ip: {
+        '192.168.1.1': '<strong>✅ Correct.</strong> 192.168.1.1 is the intended static IP for Server 1. The IP itself is fine — the mask is the issue.',
+        default: '<strong>❌ Incorrect.</strong> The IP (192.168.1.1) is correct for Server 1. Only the mask needs fixing.'
+      },
+      cidr: {
+        '/24 — 255.255.255.0': '<strong>✅ Correct.</strong> /24 (255.255.255.0) is the correct Class C mask. It allows Server 1 to communicate with all hosts on the 192.168.1.0/24 LAN directly.',
+        '/32 — 255.255.255.255': '<strong>❌ Incorrect.</strong> /32 is currently the broken setting — it treats no other IP as local, isolating the server.',
+        default: '<strong>❌ Incorrect.</strong> The correct mask for this Class C network is /24 (255.255.255.0).'
+      },
+      gw: {
+        '192.168.1.50': '<strong>✅ Correct.</strong> 192.168.1.50 is the router — the correct gateway for servers reaching external networks.',
+        default: '<strong>❌ Incorrect.</strong> The gateway should be the router: 192.168.1.50.'
+      },
+      dhcp: {
+        'Disabled': '<strong>✅ Correct.</strong> Servers must have static IP assignments. DHCP should be disabled so the server\'s IP never changes — clients and DNS rely on it being predictable.',
+        'Enabled': '<strong>❌ Incorrect.</strong> Servers should never use DHCP. A server\'s IP must remain static so clients can always find it at the same address.'
+      }
+    }
+  },
+
+  server2: {
+    name: 'Server 2',
+    ip:   '192.168.1.2',
+    mask: '255.255.255.0',
+    gw:   '192.168.1.5',
+    dns:  '192.168.1.1',
+    dhcp: 'No',
+    mac:  'AA:BB:CC:44:55:66',
+    host: 'SRV2',
+    correct: {
+      issue: 'Incorrect default gateway — set to 192.168.1.5 instead of 192.168.1.50',
+      ip:    '192.168.1.2',
+      cidr:  '/24 — 255.255.255.0',
+      gw:    '192.168.1.50',
+      dhcp:  'Disabled'
+    },
+    issues: [
+      'Incorrect default gateway — set to 192.168.1.5 instead of 192.168.1.50',
+      'Duplicate IP address',
+      'Incorrect subnet mask',
+      'No issue — device is configured correctly'
+    ],
+    ips: ['172.16.0.2','10.0.0.2','192.168.1.2'],
+    explains: {
+      issue: {
+        'Incorrect default gateway — set to 192.168.1.5 instead of 192.168.1.50':
+          '<strong>✅ Correct.</strong> Server 2\'s gateway is 192.168.1.5 — a typo. The router is at 192.168.1.50. With a wrong gateway, Server 2 can communicate on the local LAN but cannot reach any external network.',
+        default: '<strong>❌ Incorrect.</strong> The issue is the default gateway: 192.168.1.5 (a typo) instead of 192.168.1.50 (the router).'
+      },
+      ip: {
+        '192.168.1.2': '<strong>✅ Correct.</strong> 192.168.1.2 is the intended static IP for Server 2. No change needed.',
+        default: '<strong>❌ Incorrect.</strong> The IP (192.168.1.2) is correct. The problem is the gateway, not the IP.'
+      },
+      cidr: {
+        '/24 — 255.255.255.0': '<strong>✅ Correct.</strong> /24 is already correct on Server 2 — no change needed for the mask.',
+        default: '<strong>❌ Incorrect.</strong> The mask (/24) is already correct. Focus on the gateway.'
+      },
+      gw: {
+        '192.168.1.50': '<strong>✅ Correct.</strong> The router is at 192.168.1.50. Changing from 192.168.1.5 to 192.168.1.50 restores external connectivity for Server 2.',
+        default: '<strong>❌ Incorrect.</strong> The correct gateway is 192.168.1.50 (the router).'
+      },
+      dhcp: {
+        'Disabled': '<strong>✅ Correct.</strong> Servers require static IP addresses. DHCP must remain disabled.',
+        'Enabled': '<strong>❌ Incorrect.</strong> Servers must not use DHCP — their IPs need to be permanently fixed.'
+      }
+    }
+  }
+};
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let currentDevice = null;
+const userAnswers = {};  // { pc1: { issue, ip, cidr, gw, dhcp }, ... }
+
+/* ═══════════════════════════════════════════════
+   DEVICE MODAL
+═══════════════════════════════════════════════ */
+function openDevice(key) {
+  if (key === 'router' || key === 'switch') return; // not interactive
+  const d = DEVICES[key];
+  if (!d) return;
+
+  document.getElementById('modal-title').textContent = d.name;
+  renderTerminal(d);
+  renderIPv4(d);
+  switchModalTab('terminal', document.querySelector('.modal-tab'));
+  document.getElementById('device-modal').classList.add('show');
+
+  // Also auto-select in remediation
+  document.getElementById('rem-device-select').value = key;
+  loadDevice(key);
+}
+
+function closeModal() {
+  document.getElementById('device-modal').classList.remove('show');
+}
+
+function switchModalTab(tab, el) {
+  document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else document.querySelectorAll('.modal-tab')[tab==='terminal'?0:1].classList.add('active');
+  document.getElementById('modal-terminal').style.display = tab === 'terminal' ? 'block' : 'none';
+  document.getElementById('modal-ipv4').style.display = tab === 'ipv4' ? 'block' : 'none';
+}
+
+function renderTerminal(d) {
+  const isServer = d.name.includes('Server');
+  const dhcpStr = d.dhcp === 'Yes' ? 'Yes' : 'No';
+  const autoconf = d.dhcp === 'Yes' ? 'Yes' : 'No';
+
+  // Highlight errors
+  const ipClass  = (d.name==='PC 1')       ? 'class="t-val"' : (d.name==='PC 2') ? 'class="t-val"' : 'class="t-val"';
+  const maskClass= 'class="t-val"';
+  const gwClass  = 'class="t-val"';
+
+  document.getElementById('modal-terminal').innerHTML = `
+<span class="t-cmd">ipconfig /all</span>
+
+<span class="t-ok">Windows IP Configuration</span>
+
+   <span class="t-label">Host Name . . . . . . . . . . . :</span> <span class="t-val">${d.host}</span>
+   <span class="t-label">Primary Dns Suffix  . . . . . . :</span>
+   <span class="t-label">Node Type . . . . . . . . . . . :</span> <span class="t-val">Peer-Peer</span>
+   <span class="t-label">IP Routing Enabled. . . . . . . :</span> <span class="t-val">No</span>
+   <span class="t-label">WINS Proxy Enabled. . . . . . . :</span> <span class="t-val">No</span>
+   <span class="t-label">DNS Suffix Search List. . . . . :</span> <span class="t-val">corp.lan</span>
+
+<span class="t-ok">Ethernet adapter Ethernet 1:</span>
+
+   <span class="t-label">Connection-specific DNS Suffix  :</span> <span class="t-val">corp.lan</span>
+   <span class="t-label">Description . . . . . . . . . . :</span> <span class="t-val">Realtek USB GbE Family Controller</span>
+   <span class="t-label">Physical Address. . . . . . . . :</span> <span class="t-val">${d.mac}</span>
+   <span class="t-label">DHCP Enabled. . . . . . . . . . :</span> <span ${dhcpStr==='Yes'?'class="t-ok"':'class="t-val"'}>${dhcpStr}</span>
+   <span class="t-label">Autoconfiguration Enabled . . . :</span> <span class="t-val">${autoconf}</span>
+   <span class="t-label">IPv4 Address. . . . . . . . . . :</span> <span ${ipClass}>${d.ip} (Preferred)</span>
+   <span class="t-label">Subnet Mask . . . . . . . . . . :</span> <span ${maskClass}>${d.mask}</span>
+   <span class="t-label">Default Gateway . . . . . . . . :</span> <span ${gwClass}>${d.gw}</span>
+   <span class="t-label">DNS Servers . . . . . . . . . . :</span> <span class="t-val">${d.dns}</span>
+   <span class="t-label">NetBIOS over Tcpip. . . . . . . :</span> <span class="t-val">Enabled</span>
+`.trim();
+}
+
+function renderIPv4(d) {
+  const rows = [
+    { key: 'IP Address',      val: d.ip,   cls: '' },
+    { key: 'Subnet Mask',     val: d.mask, cls: '' },
+    { key: 'Default Gateway', val: d.gw,   cls: '' },
+    { key: 'DNS Server',      val: d.dns,  cls: '' },
+    { key: 'DHCP Enabled',    val: d.dhcp==='Yes'?'Yes':'No', cls: '' },
+    { key: 'MAC Address',     val: d.mac,  cls: '' },
+  ];
+  document.getElementById('modal-ipv4').innerHTML = `
+    <div class="ipv4-title">IPv4 Properties — ${d.name}</div>
+    ${rows.map(r=>`
+      <div class="ipv4-row">
+        <div class="ipv4-key">${r.key}</div>
+        <div class="ipv4-val ${r.cls}">${r.val}</div>
+      </div>`).join('')}
+  `;
+}
+
+/* ═══════════════════════════════════════════════
+   REMEDIATION PANEL
+═══════════════════════════════════════════════ */
+function loadDevice(key) {
+  currentDevice = key;
+  const panel = document.getElementById('rem-fields');
+
+  if (!key) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+
+  const d = DEVICES[key];
+  const saved = userAnswers[key] || {};
+
+  // Issue dropdown
+  const issueEl = document.getElementById('sel-issue');
+  issueEl.innerHTML = '<option value="">— Select issue —</option>';
+  d.issues.forEach(i => {
+    const opt = document.createElement('option');
+    opt.value = i; opt.textContent = i;
+    if (saved.issue === i) opt.selected = true;
+    issueEl.appendChild(opt);
+  });
+
+  // IP dropdown
+  const ipEl = document.getElementById('sel-ip');
+  ipEl.innerHTML = '<option value="">— Select IP address —</option>';
+  d.ips.forEach(ip => {
+    const opt = document.createElement('option');
+    opt.value = ip; opt.textContent = ip;
+    if (saved.ip === ip) opt.selected = true;
+    ipEl.appendChild(opt);
+  });
+
+  // Restore other fields
+  restoreSelect('sel-cidr', saved.cidr);
+  restoreSelect('sel-gw',   saved.gw);
+  restoreSelect('sel-dhcp', saved.dhcp ? (saved.dhcp === 'Enabled' ? 'Enabled' : 'Disabled') : '');
+
+  // Restore explanations (only if submitted)
+  ['issue','ip','cidr','gw','dhcp'].forEach(f => {
+    document.getElementById('explain-'+f).className = 'field-explain' + (f==='issue'?' issue-explain':'');
+    document.getElementById('explain-'+f).innerHTML = '';
+  });
+
+  updateProgress();
+}
+
+function restoreSelect(id, val) {
+  const el = document.getElementById(id);
+  if (!val) { el.value = ''; return; }
+  for (let opt of el.options) {
+    if (opt.value === val || opt.value.startsWith(val)) { el.value = opt.value; return; }
+  }
+}
+
+function handleIssue(el) {
+  if (!currentDevice) return;
+  if (!userAnswers[currentDevice]) userAnswers[currentDevice] = {};
+  userAnswers[currentDevice].issue = el.value;
+  el.classList.toggle('answered', !!el.value);
+
+  const exEl = document.getElementById('explain-issue');
+  if (!el.value) { exEl.className = 'issue-explain'; exEl.innerHTML = ''; return; }
+  const d = DEVICES[currentDevice];
+  const txt = d.explains.issue[el.value] || d.explains.issue['default'] || '';
+  exEl.className = 'issue-explain show';
+  exEl.innerHTML = txt;
+  updateProgress();
+  updateSubmitBtn();
+}
+
+function handleField(field, el) {
+  if (!currentDevice) return;
+  if (!userAnswers[currentDevice]) userAnswers[currentDevice] = {};
+
+  const val = el.value;
+  // map select key to state key
+  const stateKey = { ip:'ip', cidr:'cidr', gw:'gw', dhcp:'dhcp' }[field];
+  userAnswers[currentDevice][stateKey] = val;
+  el.classList.toggle('answered', !!val);
+
+  const exEl = document.getElementById('explain-' + field);
+  if (!val) { exEl.className = 'field-explain'; exEl.innerHTML = ''; return; }
+
+  const d = DEVICES[currentDevice];
+  const exp = d.explains[field];
+  let txt, isCorrect;
+  if (exp && exp[val]) {
+    txt = exp[val];
+    isCorrect = txt.includes('✅ Correct');
+  } else if (exp && exp['default']) {
+    txt = exp['default'];
+    isCorrect = false;
+  } else {
+    txt = ''; isCorrect = false;
+  }
+
+  exEl.className = 'field-explain show ' + (isCorrect ? 'correct' : 'incorrect');
+  exEl.innerHTML = txt;
+  updateProgress();
+  updateSubmitBtn();
+}
+
+function updateProgress() {
+  let done = 0;
+  for (const key of Object.keys(DEVICES)) {
+    const a = userAnswers[key];
+    if (a && a.issue && a.ip && a.cidr && a.gw && a.dhcp) done++;
+  }
+  document.getElementById('rem-done').textContent = done;
+}
+
+function updateSubmitBtn() {
+  let done = 0;
+  for (const key of Object.keys(DEVICES)) {
+    const a = userAnswers[key];
+    if (a && a.issue && a.ip && a.cidr && a.gw && a.dhcp) done++;
+  }
+  document.getElementById('btn-submit').disabled = done < 4;
+}
+
+/* ═══════════════════════════════════════════════
+   SUBMIT
+═══════════════════════════════════════════════ */
+function submitAll() {
+  let totalScore = 0;
+  let html = '';
+
+  const fieldLabels = { issue:'Issue', ip:'IP Address', cidr:'Subnet / CIDR', gw:'Default Gateway', dhcp:'DHCP Setting' };
+
+  const deviceExplanations = {
+    pc1: 'PC 1 had a <strong>duplicate IP address</strong> (192.168.1.1) — the same as Server 1. This caused ARP conflicts on the LAN, dropping packets for both devices. The fix is assigning PC 1 a unique IP (192.168.1.12) and enabling DHCP so the server manages assignments automatically.',
+    pc2: 'PC 2 had <strong>no issues</strong>. Its IP (192.168.1.20), mask (/24), and gateway (192.168.1.50) are all correctly configured. DHCP is already enabled. No changes were necessary.',
+    server1: 'Server 1 had an <strong>incorrect subnet mask</strong>: 255.255.255.255 (/32). A /32 is a "host route" — it tells the OS that no other host is local, so all traffic goes to the gateway instead of switching directly on the LAN. Correcting the mask to /24 restores normal local communication. Servers must keep DHCP disabled.',
+    server2: 'Server 2 had an <strong>incorrect default gateway</strong>: 192.168.1.<strong>5</strong> instead of 192.168.1.<strong>50</strong>. This was a one-digit typo. Server 2 could still communicate on the local LAN but could not reach external networks. Servers must use static IPs (DHCP disabled) and the correct gateway.'
+  };
+
+  for (const key of ['pc1','pc2','server1','server2']) {
+    const d   = DEVICES[key];
+    const a   = userAnswers[key] || {};
+    const c   = d.correct;
+    let devScore = 0; let devTotal = 5;
+    let rowsHtml = '';
+
+    const checkField = (fkey, answer, correct) => {
+      const ok = answer === correct;
+      if (ok) devScore++;
+      return `<div class="result-row">
+        <span class="result-icon-sm">${ok?'✅':'❌'}</span>
+        <span><strong>${fieldLabels[fkey]}:</strong> ${ok
+          ? `<span style="color:var(--green)">${answer}</span>`
+          : `Your answer: <span style="color:var(--red)">${answer||'(not set)'}</span> → Correct: <span style="color:var(--green)">${correct}</span>`}
+        </span>
+      </div>`;
+    };
+
+    rowsHtml += checkField('issue', a.issue, c.issue);
+    rowsHtml += checkField('ip',    a.ip,    c.ip);
+    rowsHtml += checkField('cidr',  a.cidr,  c.cidr);
+    rowsHtml += checkField('gw',    a.gw,    c.gw);
+    rowsHtml += checkField('dhcp',  a.dhcp,  c.dhcp);
+
+    totalScore += devScore;
+
+    html += `<div class="result-device">
+      <div class="result-device-name">${d.name} &nbsp;<span style="font-size:11px;font-weight:400;color:var(--muted)">(${devScore}/${devTotal} correct)</span></div>
+      ${rowsHtml}
+      <div class="result-expl">${deviceExplanations[key]}</div>
+    </div>`;
+  }
+
+  const maxScore = 20;
+  const pct = Math.round((totalScore / maxScore) * 100);
+  const icon  = pct >= 80 ? '🏆' : pct >= 60 ? '✅' : '❌';
+  const title = pct >= 80 ? 'Excellent Work!' : pct >= 60 ? 'Partially Correct' : 'Needs Review';
+
+  document.getElementById('res-icon').textContent  = icon;
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-score').textContent = `${totalScore} / ${maxScore}  (${pct}%)`;
+  document.getElementById('res-devices').innerHTML = html;
+  document.getElementById('result-overlay').classList.add('show');
+}
+
+function closeResult() {
+  document.getElementById('result-overlay').classList.remove('show');
+  resetAll();
+}
+
+function resetAll() {
+  Object.keys(userAnswers).forEach(k => delete userAnswers[k]);
+  currentDevice = null;
+  document.getElementById('rem-device-select').value = '';
+  document.getElementById('rem-fields').style.display = 'none';
+  document.getElementById('btn-submit').disabled = true;
+  document.getElementById('rem-done').textContent = '0';
+  ['issue','ip','cidr','gw','dhcp'].forEach(f => {
+    const el = document.getElementById('explain-' + f);
+    if (el) { el.className = f==='issue'?'issue-explain':'field-explain'; el.innerHTML = ''; }
+    const sel = document.getElementById('sel-' + f);
+    if (sel) { sel.value = ''; sel.classList.remove('answered'); }
+  });
+  closeModal();
+}
+</script>
+</body>
+</html>

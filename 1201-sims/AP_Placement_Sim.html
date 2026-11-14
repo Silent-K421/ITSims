@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    min-height: 100vh;
+    padding: 24px;
+    line-height: 1.5;
+  }
+
+  .container { max-width: 1480px; margin: 0 auto; }
+
+  header {
+    border-bottom: 2px solid #30363d;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header .titles h1 {
+    color: #58a6ff;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  header .titles h2 {
+    font-size: 26px;
+    color: #f0f6fc;
+    font-weight: 600;
+  }
+  header .domain-tag {
+    font-size: 11px;
+    color: #8b949e;
+    background: #161b22;
+    padding: 6px 12px;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .scenario {
+    background: #161b22;
+    border-left: 4px solid #58a6ff;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+  }
+  .scenario h3 {
+    color: #58a6ff;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .scenario p { margin-bottom: 12px; color: #c9d1d9; }
+  .scenario ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .scenario ul li {
+    font-size: 13px;
+    color: #8b949e;
+    padding: 4px 0 4px 14px;
+    border-left: 2px solid #30363d;
+    padding-left: 12px;
+  }
+  .scenario ul li strong { color: #c9d1d9; }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 230px 1fr 360px;
+    gap: 20px;
+    margin-bottom: 20px;
+    align-items: start;
+  }
+
+  .panel {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .panel-title {
+    font-size: 11px;
+    color: #58a6ff;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  /* Device tray */
+  .device {
+    background: #21262d;
+    border: 2px solid #30363d;
+    border-radius: 6px;
+    padding: 10px 10px 12px;
+    margin-bottom: 10px;
+    cursor: grab;
+    transition: all 0.18s ease;
+    user-select: none;
+    text-align: center;
+  }
+  .device:hover:not(.placed) {
+    border-color: #58a6ff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(88,166,255,0.15);
+  }
+  .device.dragging { opacity: 0.4; cursor: grabbing; }
+  .device.placed { opacity: 0.25; cursor: not-allowed; filter: grayscale(100%); }
+
+  .device-icon { display: flex; justify-content: center; margin-bottom: 6px; height: 42px; align-items: center; }
+  .device-name { font-size: 13px; font-weight: 600; }
+  .device-type { font-size: 10px; color: #8b949e; margin-top: 2px; letter-spacing: 0.5px; }
+
+  .device.ap { border-color: #238636; }
+  .device.ap .device-name { color: #3fb950; }
+  .device.emi { border-color: #9e6a03; }
+  .device.emi .device-name { color: #d29922; }
+
+  .tray-note {
+    font-size: 11px;
+    color: #8b949e;
+    padding: 8px;
+    background: #0d1117;
+    border-radius: 4px;
+    margin-top: 12px;
+    border: 1px dashed #30363d;
+  }
+
+  /* Floor plan */
+  .floor-plan-wrapper { padding: 16px; }
+
+  .floor-plan {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .room {
+    position: absolute;
+    border: 1px solid #484f58;
+    background: rgba(88, 166, 255, 0.025);
+  }
+  .room-label {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    font-size: 10px;
+    color: #8b949e;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: #0d1117;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid #21262d;
+  }
+
+  .slot {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    transform: translate(-50%, -50%);
+    background: #21262d;
+    border: 2px dashed #6e7681;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #c9d1d9;
+    font-size: 15px;
+    transition: all 0.2s ease;
+    z-index: 10;
+  }
+  .slot.drag-over {
+    border-color: #58a6ff;
+    background: rgba(88, 166, 255, 0.2);
+    transform: translate(-50%, -50%) scale(1.18);
+    box-shadow: 0 0 12px rgba(88,166,255,0.4);
+  }
+  .slot.filled { border-style: solid; font-size: 11px; }
+  .slot.correct { border-color: #238636; background: rgba(35, 134, 54, 0.22); color: #3fb950; }
+  .slot.incorrect { border-color: #da3633; background: rgba(218, 54, 51, 0.22); color: #f85149; }
+
+  .coverage-overlay {
+    position: absolute;
+    width: 100%; height: 100%; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    padding: 10px 0 0;
+    font-size: 11px;
+    color: #8b949e;
+    flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px dashed;
+  }
+  .swatch-ap { border-color: #3fb950; background: rgba(63,185,80,0.15); }
+  .swatch-emi { border-color: #f85149; background: rgba(248,81,73,0.2); border-style: dotted; }
+
+  /* Feedback panel */
+  .score-card {
+    background: linear-gradient(135deg, #21262d, #161b22);
+    padding: 14px;
+    border-radius: 6px;
+    text-align: center;
+    margin-bottom: 14px;
+    border: 1px solid #30363d;
+  }
+  .score-label { font-size: 10px; color: #8b949e; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; }
+  .score-value { font-size: 32px; color: #3fb950; font-weight: 700; margin-top: 4px; }
+  .score-subtext { font-size: 11px; color: #8b949e; margin-top: 2px; }
+
+  .feedback-list { max-height: 480px; overflow-y: auto; padding-right: 4px; }
+  .feedback-list::-webkit-scrollbar { width: 6px; }
+  .feedback-list::-webkit-scrollbar-track { background: #0d1117; }
+  .feedback-list::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+
+  .feedback-item {
+    background: #0d1117;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-left: 3px solid #484f58;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback-item.correct { border-left-color: #238636; }
+  .feedback-item.incorrect { border-left-color: #da3633; }
+  .feedback-item h4 {
+    font-size: 12px;
+    margin-bottom: 6px;
+    color: #f0f6fc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .feedback-item.correct .status { background: #238636; color: #fff; }
+  .feedback-item.incorrect .status { background: #da3633; color: #fff; }
+  .feedback-item p { font-size: 12px; color: #8b949e; line-height: 1.55; }
+
+  .empty-state {
+    color: #8b949e;
+    font-size: 12px;
+    font-style: italic;
+    text-align: center;
+    padding: 24px 12px;
+    border: 1px dashed #30363d;
+    border-radius: 6px;
+  }
+
+  footer {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid #30363d;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  button {
+    background: #21262d;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    padding: 10px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.18s ease;
+  }
+  button:hover { background: #30363d; border-color: #58a6ff; color: #58a6ff; }
+  button.primary { background: #238636; border-color: #2ea043; color: #fff; }
+  button.primary:hover { background: #2ea043; }
+
+  .completion-banner {
+    display: none;
+    background: linear-gradient(135deg, #1b4332, #0d1117);
+    border: 1px solid #238636;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    color: #3fb950;
+  }
+  .completion-banner.show { display: block; animation: fadeIn 0.3s ease; }
+  .completion-banner h4 { font-size: 14px; margin-bottom: 4px; }
+  .completion-banner p { font-size: 12px; color: #8b949e; }
+
+  @media (max-width: 1100px) {
+    .workspace { grid-template-columns: 1fr; }
+    .scenario ul { grid-template-columns: 1fr; }
+  }
+</style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor msdt:dt="string">Kevin Andiappen</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor>
+<mso:Order msdt:dt="string">165100.000000000</mso:Order>
+<mso:_ExtendedDescription msdt:dt="string"></mso:_ExtendedDescription>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author msdt:dt="string">Kevin Andiappen</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author>
+<mso:ComplianceAssetId msdt:dt="string"></mso:ComplianceAssetId>
+<mso:TriggerFlowInfo msdt:dt="string"></mso:TriggerFlowInfo>
+<mso:ContentTypeId msdt:dt="string">0x010100E61ED882FF9C6849B720224E9FDF0B04</mso:ContentTypeId>
+<mso:_SourceUrl msdt:dt="string"></mso:_SourceUrl>
+<mso:_SharedFileIndex msdt:dt="string"></mso:_SharedFileIndex>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="titles">
+      <h1>Performance-Based Question &middot; CompTIA A+ 220-1201</h1>
+      <h2>Wi-Fi Coverage and Interference Mitigation</h2>
+    </div>
+    <div class="domain-tag">Domain 2.0 &middot; Networking</div>
+  </header>
+
+  <section class="scenario">
+    <h3>Scenario</h3>
+    <p>Employees are reporting that the corporate Wi-Fi signal is dropping in several parts of the office. Your task is to place two wireless access points (APs) for full coverage, while correctly locating two potential sources of electromagnetic interference (EMI). Drag each device from the tray onto one of the numbered slots on the floor plan. Feedback is delivered per placement.</p>
+    <ul>
+      <li><strong>Office footprint:</strong> 3,000 sqft total</li>
+      <li><strong>AP range:</strong> 2,000 sqft each</li>
+      <li><strong>Placement rule:</strong> one device per numbered slot</li>
+      <li><strong>Inventory:</strong> 2 APs, 1 microwave, 1 walkie-talkie set</li>
+    </ul>
+  </section>
+
+  <section class="workspace">
+
+    <!-- DEVICE TRAY -->
+    <aside class="panel device-tray">
+      <div class="panel-title">Device Tray</div>
+
+      <div class="device ap" draggable="true" data-device="ap1">
+        <div class="device-icon">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12c0-4.97 4.03-9 9-9s9 4.03 9 9"/>
+            <path d="M6 12c0-3.31 2.69-6 6-6s6 2.69 6 6"/>
+            <path d="M9 12c0-1.66 1.34-3 3-3s3 1.34 3 3"/>
+            <circle cx="12" cy="12" r="1.5" fill="#3fb950"/>
+          </svg>
+        </div>
+        <div class="device-name">Access Point</div>
+        <div class="device-type">Unit 1 &middot; 2,000 sqft</div>
+      </div>
+
+      <div class="device ap" draggable="true" data-device="ap2">
+        <div class="device-icon">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12c0-4.97 4.03-9 9-9s9 4.03 9 9"/>
+            <path d="M6 12c0-3.31 2.69-6 6-6s6 2.69 6 6"/>
+            <path d="M9 12c0-1.66 1.34-3 3-3s3 1.34 3 3"/>
+            <circle cx="12" cy="12" r="1.5" fill="#3fb950"/>
+          </svg>
+        </div>
+        <div class="device-name">Access Point</div>
+        <div class="device-type">Unit 2 &middot; 2,000 sqft</div>
+      </div>
+
+      <div class="device emi" draggable="true" data-device="microwave">
+        <div class="device-icon">
+          <svg width="40" height="32" viewBox="0 0 32 24" fill="none" stroke="#d29922" stroke-width="2" stroke-linejoin="round">
+            <rect x="2" y="3" width="28" height="18" rx="1.5"/>
+            <line x1="21" y1="3" x2="21" y2="21"/>
+            <rect x="5" y="6" width="13" height="10" rx="0.5"/>
+            <circle cx="25" cy="17" r="1" fill="#d29922"/>
+          </svg>
+        </div>
+        <div class="device-name">Microwave</div>
+        <div class="device-type">EMI &middot; 2.4 GHz</div>
+      </div>
+
+      <div class="device emi" draggable="true" data-device="walkie">
+        <div class="device-icon">
+          <svg width="30" height="40" viewBox="0 0 24 32" fill="none" stroke="#d29922" stroke-width="2" stroke-linejoin="round">
+            <rect x="5" y="5" width="14" height="24" rx="1.5"/>
+            <line x1="12" y1="1" x2="12" y2="5"/>
+            <rect x="8" y="9" width="8" height="5" rx="0.5"/>
+            <circle cx="12" cy="22" r="2" fill="#d29922"/>
+          </svg>
+        </div>
+        <div class="device-name">Walkie-Talkies</div>
+        <div class="device-type">EMI &middot; UHF/VHF</div>
+      </div>
+
+      <div class="tray-note">Drag each device onto a numbered slot. Placement is locked once dropped. Use Reset to retry.</div>
+    </aside>
+
+    <!-- FLOOR PLAN -->
+    <div class="panel floor-plan-wrapper">
+      <div class="panel-title">Office Floor Plan &middot; 3,000 sqft</div>
+
+      <div class="floor-plan" id="floorPlan">
+        <svg class="coverage-overlay" id="coverageOverlay" viewBox="0 0 1000 562" preserveAspectRatio="none"></svg>
+
+        <!-- Rooms -->
+        <div class="room" style="left: 2%; top: 4%; width: 32%; height: 46%;">
+          <span class="room-label">Office 1</span>
+        </div>
+        <div class="room" style="left: 34%; top: 4%; width: 30%; height: 46%;">
+          <span class="room-label">Office 2</span>
+        </div>
+        <div class="room" style="left: 64%; top: 4%; width: 34%; height: 46%;">
+          <span class="room-label">Office 3</span>
+        </div>
+        <div class="room" style="left: 2%; top: 50%; width: 22%; height: 46%;">
+          <span class="room-label">Break Room</span>
+        </div>
+        <div class="room" style="left: 24%; top: 50%; width: 26%; height: 46%;">
+          <span class="room-label">Security Room</span>
+        </div>
+        <div class="room" style="left: 50%; top: 50%; width: 48%; height: 46%;">
+          <span class="room-label">Conference Room</span>
+        </div>
+
+        <!-- Slots -->
+        <div class="slot" data-slot="1" style="left: 7%; top: 85%;">1</div>
+        <div class="slot" data-slot="2" style="left: 18%; top: 20%;">2</div>
+        <div class="slot" data-slot="3" style="left: 82%; top: 20%;">3</div>
+        <div class="slot" data-slot="4" style="left: 35%; top: 53%;">4</div>
+        <div class="slot" data-slot="5" style="left: 37%; top: 82%;">5</div>
+        <div class="slot" data-slot="6" style="left: 68%; top: 53%;">6</div>
+        <div class="slot" data-slot="7" style="left: 93%; top: 80%;">7</div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="legend-swatch swatch-ap"></span> AP coverage radius (2,000 sqft)</div>
+        <div class="legend-item"><span class="legend-swatch swatch-emi"></span> EMI interference radius</div>
+        <div class="legend-item"><span style="color:#3fb950">&#10003;</span> Correct placement</div>
+        <div class="legend-item"><span style="color:#f85149">&#10007;</span> Incorrect placement</div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK PANEL -->
+    <aside class="panel feedback-panel">
+      <div class="panel-title">Live Feedback &middot; Teaching Notes</div>
+
+      <div class="score-card">
+        <div class="score-label">Correct Placements</div>
+        <div class="score-value" id="scoreValue">0 / 4</div>
+        <div class="score-subtext" id="scoreSubtext">No devices placed yet</div>
+      </div>
+
+      <div class="completion-banner" id="completionBanner">
+        <h4>Exam-ready placement achieved.</h4>
+        <p>All four devices are in their optimal slots. Review the notes below to lock in the reasoning.</p>
+      </div>
+
+      <div class="feedback-list" id="feedbackList">
+        <div class="empty-state">Drag a device onto a slot to begin. Teaching notes will appear here for every placement.</div>
+      </div>
+    </aside>
+
+  </section>
+
+  <footer>
+    <button id="resetBtn">Reset Simulation</button>
+    <button id="showAnswerBtn" class="primary">Reveal Optimal Solution</button>
+  </footer>
+
+</div>
+
+<script>
+// ---------- Data model ----------
+const SLOT_DATA = {
+  1: { name: 'Break Room' },
+  2: { name: 'Office 1' },
+  3: { name: 'Office 3' },
+  4: { name: 'Hallway (left)' },
+  5: { name: 'Security Room' },
+  6: { name: 'Hallway (right)' },
+  7: { name: 'Conference Room' }
+};
+
+// Correct slot(s) for each device class
+const CORRECT_SOLUTION = {
+  ap1: [2, 7],
+  ap2: [2, 7],
+  microwave: [1],
+  walkie: [5]
+};
+
+const DEVICE_NAMES = {
+  ap1: 'Access Point 1',
+  ap2: 'Access Point 2',
+  microwave: 'Microwave',
+  walkie: 'Walkie-Talkies'
+};
+
+const DEVICE_SHORT = {
+  ap1: 'AP-1', ap2: 'AP-2', microwave: 'MW', walkie: 'WT'
+};
+
+const PLACED = {}; // slotId (string) -> deviceId
+
+// ---------- Drag-and-drop wiring ----------
+document.querySelectorAll('.device').forEach(dev => {
+  dev.addEventListener('dragstart', e => {
+    if (dev.classList.contains('placed')) { e.preventDefault(); return; }
+    e.dataTransfer.setData('text/plain', dev.dataset.device);
+    e.dataTransfer.effectAllowed = 'move';
+    dev.classList.add('dragging');
+  });
+  dev.addEventListener('dragend', () => dev.classList.remove('dragging'));
+});
+
+document.querySelectorAll('.slot').forEach(slot => {
+  slot.addEventListener('dragover', e => {
+    if (slot.classList.contains('filled')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    slot.classList.add('drag-over');
+  });
+  slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+  slot.addEventListener('drop', e => {
+    e.preventDefault();
+    slot.classList.remove('drag-over');
+    if (slot.classList.contains('filled')) return;
+    const deviceId = e.dataTransfer.getData('text/plain');
+    if (!deviceId) return;
+    placeDevice(deviceId, slot.dataset.slot);
+  });
+});
+
+// ---------- Placement logic ----------
+function placeDevice(deviceId, slotId) {
+  if (PLACED[slotId]) return;
+
+  const slotEl = document.querySelector('.slot[data-slot="' + slotId + '"]');
+  const deviceEl = document.querySelector('.device[data-device="' + deviceId + '"]');
+  if (!slotEl || !deviceEl || deviceEl.classList.contains('placed')) return;
+
+  const { isCorrect, explanation } = evaluatePlacement(deviceId, slotId);
+
+  slotEl.classList.add('filled', isCorrect ? 'correct' : 'incorrect');
+  slotEl.textContent = DEVICE_SHORT[deviceId];
+
+  deviceEl.classList.add('placed');
+  deviceEl.draggable = false;
+
+  PLACED[slotId] = deviceId;
+
+  drawCoverage(deviceId, slotId);
+  updateScore();
+  addFeedback(deviceId, slotId, isCorrect, explanation);
+}
+
+function evaluatePlacement(deviceId, slotId) {
+  const slotNum = Number(slotId);
+  const isCorrect = CORRECT_SOLUTION[deviceId].includes(slotNum);
+  return { isCorrect, explanation: getExplanation(deviceId, slotNum, isCorrect) };
+}
+
+// ---------- Teaching explanations ----------
+function getExplanation(deviceId, slot, isCorrect) {
+  const isAP = deviceId.startsWith('ap');
+
+  if (isAP) {
+    if (slot === 2) {
+      return 'CORRECT anchor placement. Office 1 (Slot 2) anchors the upper-left quadrant. Because each AP covers 2,000 sqft, two APs placed diagonally across a 3,000 sqft office overlap in the middle, providing full coverage with a roaming handoff zone. This slot is also well-separated from the 2.4 GHz microwave in the Break Room.';
+    }
+    if (slot === 7) {
+      return 'CORRECT anchor placement. The Conference Room (Slot 7) anchors the lower-right quadrant. Paired diagonally with Slot 2, the two 2,000 sqft coverage circles overlap across the Hallway and Office 2 area, delivering full 3,000 sqft reach while staying clear of both EMI sources (microwave and walkie-talkies).';
+    }
+    if (slot === 1) {
+      return 'SUBOPTIMAL. The Break Room is a known location for microwaves. Microwave ovens emit on 2.4 GHz, the same band as 802.11b/g/n and 2.4 GHz 802.11ax. Co-locating an AP with an EMI source causes throughput loss, CRC errors, and disconnects. APs should be placed as far as possible from microwave ovens.';
+    }
+    if (slot === 3) {
+      return 'SUBOPTIMAL. Slot 3 is in Office 3, the same row as Slot 2. When both APs sit in the top row, the bottom half of the office (Break, Security, Conference) falls outside overlap. Best practice: place APs at diagonally opposite corners so the coverage circles meet in the center of the floor plan.';
+    }
+    if (slot === 4 || slot === 6) {
+      return 'SUBOPTIMAL. Slot ' + slot + ' is a central hallway position. Centering an AP stacks its coverage on top of the second AP, wasting overlap and leaving the far corners with marginal signal. The 3,000 sqft / 2,000 sqft per AP math only works if APs are placed at opposite corners.';
+    }
+    if (slot === 5) {
+      return 'INCORRECT. Slot 5 is the Security Room, where the walkie-talkies operate. Handheld radios push out RF energy on UHF/VHF bands and can generate harmonic interference that bleeds into 2.4 GHz. Co-locating an AP with an active RF transmitter is a textbook EMI mistake.';
+    }
+  }
+
+  if (deviceId === 'microwave') {
+    if (slot === 1) {
+      return 'CORRECT. The microwave belongs in the Break Room (Slot 1). This slot is also in the far corner of the floor, maximally distant from the two ideal AP locations (Slots 2 and 7). Microwave ovens leak 2.4 GHz radiation during operation which directly overlaps with 802.11b/g/n Wi-Fi. Keeping the oven far from APs minimizes interference.';
+    }
+    return 'INCORRECT. Microwaves do not belong in offices, hallways, or conference rooms, and placing one near an AP creates 2.4 GHz EMI during every heating cycle. The correct home for the microwave is the Break Room (Slot 1), which is both logical and maximally distant from the AP anchor slots.';
+  }
+
+  if (deviceId === 'walkie') {
+    if (slot === 5) {
+      return 'CORRECT. Walkie-talkies are standard issue for security personnel, so the Security Room (Slot 5) is the correct operational location. Functionally, Slot 5 sits low-center on the floor plan, which keeps the RF transmitters separated from both AP anchors at Slots 2 and 7, minimizing harmonic interference with the 2.4/5 GHz Wi-Fi bands.';
+    }
+    return 'INCORRECT. Walkie-talkies belong with security staff in the Security Room (Slot 5). They transmit on UHF/VHF, and strong RF bursts can produce harmonics and intermodulation that affect nearby AP radios. Placing them in an office, hallway, or conference room puts the transmitter too close to AP electronics or work surfaces.';
+  }
+
+  return isCorrect ? 'Placement is correct.' : 'Placement is incorrect.';
+}
+
+// ---------- Coverage drawing ----------
+function drawCoverage(deviceId, slotId) {
+  const overlay = document.getElementById('coverageOverlay');
+  const slotEl = document.querySelector('.slot[data-slot="' + slotId + '"]');
+
+  const leftPct = parseFloat(slotEl.style.left);
+  const topPct = parseFloat(slotEl.style.top);
+  const cx = (leftPct / 100) * 1000;
+  const cy = (topPct / 100) * 562;
+
+  let radius, fill, stroke, dash;
+  if (deviceId.startsWith('ap')) {
+    radius = 345; // scaled 2,000 sqft
+    fill = 'rgba(63, 185, 80, 0.10)';
+    stroke = 'rgba(63, 185, 80, 0.55)';
+    dash = '8,5';
+  } else {
+    radius = 95; // EMI bubble
+    fill = 'rgba(248, 81, 73, 0.18)';
+    stroke = 'rgba(248, 81, 73, 0.7)';
+    dash = '4,3';
+  }
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const circle = document.createElementNS(ns, 'circle');
+  circle.setAttribute('cx', cx);
+  circle.setAttribute('cy', cy);
+  circle.setAttribute('r', 0);
+  circle.setAttribute('fill', fill);
+  circle.setAttribute('stroke', stroke);
+  circle.setAttribute('stroke-width', '2');
+  circle.setAttribute('stroke-dasharray', dash);
+  circle.dataset.coverageFor = slotId;
+  overlay.appendChild(circle);
+
+  // Simple animate
+  const start = performance.now();
+  const duration = 350;
+  function step(t) {
+    const p = Math.min((t - start) / duration, 1);
+    circle.setAttribute('r', radius * p);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ---------- Score and feedback UI ----------
+function updateScore() {
+  let correct = 0;
+  Object.entries(PLACED).forEach(([slotId, deviceId]) => {
+    if (CORRECT_SOLUTION[deviceId].includes(Number(slotId))) correct++;
+  });
+  const total = Object.keys(PLACED).length;
+  document.getElementById('scoreValue').textContent = correct + ' / 4';
+  document.getElementById('scoreSubtext').textContent =
+    total === 0 ? 'No devices placed yet' : (total + ' of 4 devices placed');
+
+  const banner = document.getElementById('completionBanner');
+  if (correct === 4) banner.classList.add('show');
+  else banner.classList.remove('show');
+}
+
+function addFeedback(deviceId, slotId, isCorrect, explanation) {
+  const list = document.getElementById('feedbackList');
+  const empty = list.querySelector('.empty-state');
+  if (empty) empty.remove();
+
+  const item = document.createElement('div');
+  item.className = 'feedback-item ' + (isCorrect ? 'correct' : 'incorrect');
+  item.innerHTML =
+    '<h4>' + DEVICE_NAMES[deviceId] + ' &rarr; Slot ' + slotId +
+    ' (' + SLOT_DATA[slotId].name + ') ' +
+    '<span class="status">' + (isCorrect ? 'CORRECT' : 'INCORRECT') + '</span></h4>' +
+    '<p>' + explanation + '</p>';
+  list.insertBefore(item, list.firstChild);
+}
+
+// ---------- Reset ----------
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+function resetAll() {
+  Object.keys(PLACED).forEach(k => delete PLACED[k]);
+
+  document.querySelectorAll('.slot').forEach(s => {
+    s.classList.remove('filled', 'correct', 'incorrect');
+    s.textContent = s.dataset.slot;
+  });
+  document.querySelectorAll('.device').forEach(d => {
+    d.classList.remove('placed');
+    d.draggable = true;
+  });
+  document.getElementById('coverageOverlay').innerHTML = '';
+  document.getElementById('scoreValue').textContent = '0 / 4';
+  document.getElementById('scoreSubtext').textContent = 'No devices placed yet';
+  document.getElementById('feedbackList').innerHTML =
+    '<div class="empty-state">Drag a device onto a slot to begin. Teaching notes will appear here for every placement.</div>';
+  document.getElementById('completionBanner').classList.remove('show');
+}
+
+// ---------- Reveal optimal solution ----------
+document.getElementById('showAnswerBtn').addEventListener('click', () => {
+  resetAll();
+  setTimeout(() => placeDevice('ap1', '2'), 100);
+  setTimeout(() => placeDevice('ap2', '7'), 400);
+  setTimeout(() => placeDevice('microwave', '1'), 700);
+  setTimeout(() => placeDevice('walkie', '5'), 1000);
+});
+</script>
+</body>
+</html>

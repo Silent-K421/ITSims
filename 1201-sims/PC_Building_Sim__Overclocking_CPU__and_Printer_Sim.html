@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A+ 1201 Simulations Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f14;--surface:#151820;--surface2:#1e2230;--border:#2a2f42;
+  --accent:#00e5ff;--accent2:#ff6b35;--accent3:#a8ff3e;
+  --text:#e8eaf0;--muted:#6b7280;--success:#a8ff3e;--error:#ff4d6d;--warning:#ffd60a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:rgba(13,15,20,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Space Mono',monospace;font-size:.9rem;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;}
+.nav-tabs{display:flex;gap:.5rem;}
+.nav-tab{padding:.4rem 1rem;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Space Mono',monospace;font-size:.72rem;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .2s;border-radius:4px;}
+.nav-tab:hover{border-color:var(--accent);color:var(--accent);}
+.nav-tab.active{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700;}
+
+.sim-section{display:none;padding:90px 2rem 4rem;max-width:1150px;margin:0 auto;}
+.sim-section.active{display:block;}
+.sim-section#home{padding-top:0;}
+
+.hero{padding:120px 2rem 3rem;text-align:center;}
+.hero-label{font-family:'Space Mono',monospace;font-size:.75rem;letter-spacing:.3em;color:var(--accent);text-transform:uppercase;margin-bottom:1rem;}
+.hero h1{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:800;line-height:1.05;background:linear-gradient(135deg,#fff 0%,var(--accent) 60%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1rem;}
+.hero p{color:var(--muted);font-size:1.05rem;max-width:520px;margin:0 auto 2rem;line-height:1.6;}
+
+.section-header{margin-bottom:1.5rem;}
+.section-header h2{font-size:1.8rem;font-weight:800;background:linear-gradient(90deg,var(--text),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.badge{font-family:'Space Mono',monospace;font-size:.65rem;padding:.25rem .6rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem;display:inline-block;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;}
+.card-title{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;margin-bottom:1rem;}
+
+.feedback{margin-top:1rem;padding:.8rem 1.2rem;border-radius:8px;font-family:'Space Mono',monospace;font-size:.82rem;display:none;animation:fadeIn .3s ease;}
+.feedback.success{background:rgba(168,255,62,.1);border:1px solid var(--success);color:var(--success);display:block;}
+.feedback.error{background:rgba(255,77,109,.1);border:1px solid var(--error);color:var(--error);display:block;}
+.feedback.info{background:rgba(0,229,255,.08);border:1px solid var(--accent);color:var(--accent);display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1.4rem;font-family:'Space Mono',monospace;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:none;border-radius:6px;cursor:pointer;transition:all .2s;}
+.btn-primary{background:var(--accent);color:var(--bg);}
+.btn-primary:hover{background:#33eaff;transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,229,255,.3);}
+.btn-secondary{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-secondary:hover{border-color:var(--accent2);color:var(--accent2);}
+.actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.2rem;}
+
+.scenario-box{background:linear-gradient(135deg,var(--surface),#1a1e2c);border:1px solid var(--border);border-left:3px solid var(--accent2);border-radius:12px;padding:1.2rem 1.5rem;margin-bottom:1.5rem;font-size:.95rem;line-height:1.7;}
+.scenario-box strong{color:var(--accent2);}
+
+.hint-box{background:rgba(255,107,53,.08);border:1px solid rgba(255,107,53,.25);border-radius:8px;padding:.8rem 1rem;font-family:'Space Mono',monospace;font-size:.75rem;color:var(--accent2);margin-top:1rem;display:none;}
+.hint-box.visible{display:block;animation:fadeIn .3s;}
+
+/* ══════ PRINTER SIM ══════ */
+.printer-layout{display:grid;grid-template-columns:190px 1fr;gap:1.5rem;align-items:start;}
+
+.parts-panel{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.parts-panel-title{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:.8rem;}
+.part-item{background:var(--surface);border:2px solid var(--border);border-radius:8px;padding:.6rem .9rem;margin-bottom:.5rem;font-family:'Space Mono',monospace;font-size:.78rem;cursor:grab;transition:all .2s;user-select:none;display:flex;align-items:center;gap:.6rem;}
+.part-item:hover{border-color:var(--accent);color:var(--accent);transform:translateX(2px);}
+.part-item.dragging{opacity:.4;cursor:grabbing;}
+.part-item.used{opacity:.3;pointer-events:none;border-style:dashed;}
+
+.progress-row{display:flex;align-items:center;gap:.6rem;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--border);}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .3s;}
+.dot.filled{background:var(--success);}
+.prog-text{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted);}
+
+/* Printer diagram container */
+.printer-diagram-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;}
+
+/* The key: SVG container is position:relative so overlay divs position against it */
+.printer-svg-container{position:relative;width:100%;display:block;}
+.printer-svg-container svg{width:100%;height:auto;display:block;}
+
+/* Overlay dropdown callout boxes */
+.p-overlay{
+  position:absolute;
+  font-family:'Space Mono',monospace;
+  font-size:.65rem;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.p-overlay-label{
+  color:var(--muted);
+  font-size:.6rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  padding:2px 4px;
+  background:rgba(13,15,20,.7);
+  border-radius:3px;
+  display:inline-block;
+}
+.p-overlay select{
+  background:rgba(13,15,20,.88);
+  border:2px solid var(--border);
+  border-radius:5px;
+  color:var(--text);
+  font-family:'Space Mono',monospace;
+  font-size:.65rem;
+  padding:.3rem .5rem;
+  cursor:pointer;
+  appearance:none;
+  -webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%236b7280'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right .4rem center;
+  padding-right:1.4rem;
+  backdrop-filter:blur(4px);
+  min-width:150px;
+  transition:border-color .2s;
+}
+.p-overlay select:focus{outline:none;border-color:var(--accent);}
+.p-overlay select.correct{border-color:var(--success) !important;color:var(--success);}
+.p-overlay select.incorrect{border-color:var(--error) !important;color:var(--error);}
+
+/* connector line from overlay to printer body */
+.p-line{position:absolute;pointer-events:none;border-top:1px dashed rgba(100,120,180,0.4);}
+
+/* ══════ HOME CARDS ══════ */
+.home-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;max-width:900px;margin:0 auto;padding:0 2rem 4rem;}
+.home-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;cursor:pointer;transition:border-color .2s,transform .2s;}
+.home-card:hover{transform:translateY(-3px);}
+
+/* ══════ OC + BUILDER ══════ */
+.oc-layout{display:grid;grid-template-columns:1fr 290px;gap:1.5rem;align-items:start;}
+.pc-diagram-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;}
+.pc-svg-container{position:relative;width:100%;}
+.pc-svg-container svg{width:100%;height:auto;display:block;}
+
+.pc-hotspot{position:absolute;font-family:'Space Mono',monospace;font-size:.65rem;cursor:pointer;background:rgba(13,15,20,.82);border:1px solid var(--border);border-radius:5px;padding:.25rem .55rem;color:var(--muted);transition:all .2s;backdrop-filter:blur(3px);white-space:nowrap;}
+.pc-hotspot:hover{border-color:var(--accent);color:var(--accent);}
+.pc-hotspot.active{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,.08);}
+
+.spec-popup{position:absolute;z-index:150;background:#000;border:1px solid var(--accent);border-radius:8px;padding:.9rem 1.1rem;font-family:'Space Mono',monospace;font-size:.7rem;line-height:1.9;color:#00ff41;min-width:200px;max-width:260px;box-shadow:0 8px 30px rgba(0,229,255,.15);animation:fadeIn .15s;}
+.spec-popup-title{color:#00e5ff;font-weight:700;margin-bottom:.4rem;border-bottom:1px solid #1a2a1a;padding-bottom:.3rem;font-size:.75rem;}
+.spec-close{float:right;cursor:pointer;color:var(--muted);font-size:.9rem;line-height:1;margin-left:.5rem;}
+.spec-close:hover{color:var(--error);}
+.spec-key{color:#888;}
+.spec-val{color:#00ff41;}
+.spec-val.warn{color:var(--warning);}
+
+/* BIOS modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:300;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;animation:fadeIn .2s;}
+.bios-modal{background:#000;border:1px solid var(--accent);border-radius:10px;padding:1.5rem;max-width:440px;width:90%;font-family:'Space Mono',monospace;box-shadow:0 0 60px rgba(0,229,255,.2);}
+.bios-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;border-bottom:1px solid #1a3a2a;padding-bottom:.6rem;}
+.bios-modal-title{color:#00e5ff;font-size:.85rem;font-weight:700;letter-spacing:.1em;}
+.bios-modal-close{background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;}
+.bios-modal-close:hover{color:var(--error);}
+.bios-body{font-size:.72rem;line-height:2;color:#00ff41;}
+.bios-body .bk{color:#888;}
+.bios-body .bv{color:#00ff41;}
+.bios-body .bv.warn{color:var(--warning);}
+.bios-sep{border-top:1px solid #1a2a1a;margin:.4rem 0;}
+
+.diag-panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.2rem;}
+.diag-label{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.4rem;}
+.diag-select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:.6rem .8rem;color:var(--text);font-family:'Space Mono',monospace;font-size:.75rem;margin-bottom:.9rem;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;}
+.diag-select:focus{outline:none;border-color:var(--accent);}
+
+/* Builder */
+.builder-tabs{display:flex;margin-bottom:1.5rem;}
+.builder-tab{flex:1;padding:.7rem;background:var(--surface);border:1px solid var(--border);color:var(--muted);font-family:'Space Mono',monospace;font-size:.75rem;cursor:pointer;text-align:center;letter-spacing:.08em;text-transform:uppercase;transition:all .2s;}
+.builder-tab:first-child{border-radius:8px 0 0 8px;}
+.builder-tab:last-child{border-radius:0 8px 8px 0;}
+.builder-tab.active{background:var(--accent2);color:#fff;border-color:var(--accent2);font-weight:700;}
+.builder-content{display:none;}
+.builder-content.active{display:block;animation:fadeIn .3s;}
+
+.builder-pc-wrap{position:relative;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:1.5rem;}
+.builder-pc-svg{position:relative;width:100%;}
+.builder-pc-svg svg{width:100%;height:auto;display:block;}
+
+.sel-callout{position:absolute;background:rgba(13,15,20,.9);border:1.5px solid var(--border);border-radius:7px;padding:.4rem .5rem;font-family:'Space Mono',monospace;font-size:.65rem;backdrop-filter:blur(4px);min-width:155px;}
+.sel-callout-label{color:var(--muted);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.25rem;}
+.sel-callout select{width:100%;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:'Space Mono',monospace;font-size:.65rem;padding:.25rem .4rem;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0l3.5 4L7 0z' fill='%236b7280'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .35rem center;padding-right:1.1rem;}
+.sel-callout select:focus{outline:none;border-color:var(--accent);}
+.sel-callout.correct{border-color:var(--success);}
+.sel-callout.correct .sel-callout-label{color:var(--success);}
+.sel-callout.incorrect{border-color:var(--error);}
+.sel-callout.incorrect .sel-callout-label{color:var(--error);}
+
+.score-bar{display:flex;align-items:center;gap:1rem;margin-top:1rem;padding:.8rem 1.2rem;background:var(--surface2);border-radius:8px;font-family:'Space Mono',monospace;font-size:.8rem;}
+.score-num{color:var(--accent3);font-weight:700;font-size:1.2rem;}
+.score-label{color:var(--muted);font-size:.7rem;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">⚡ IT Sim Lab</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('home')">Home</button>
+    <button class="nav-tab" onclick="showSection('printer')">🖨 Printer</button>
+    <button class="nav-tab" onclick="showSection('overclock')">🖥 PC Diagnosis</button>
+    <button class="nav-tab" onclick="showSection('builder')">🔧 PC Builder</button>
+  </div>
+</nav>
+
+<!-- BIOS MODAL -->
+<div class="modal-overlay" id="bios-modal-overlay" onclick="closeBiosOverlay(event)">
+  <div class="bios-modal">
+    <div class="bios-modal-header">
+      <span class="bios-modal-title">▌ BIOS System Information</span>
+      <button class="bios-modal-close" onclick="closeBiosBtn()">✕</button>
+    </div>
+    <div class="bios-body">
+      <div><span class="bk">Version:</span> <span class="bv">2.14.1219</span></div>
+      <div><span class="bk">BIOS Date:</span> <span class="bv">04/18/2013</span></div>
+      <div><span class="bk">Press &lt;DEL&gt; to enter setup</span></div>
+      <div><span class="bk">Press F9 for BBS POPUP</span></div>
+      <div><span class="bk">Press F12 for BIOS POST Flash</span></div>
+      <div class="bios-sep"></div>
+      <div><span class="bk">CPU Architecture:</span> <span class="bv">x64 10-Core</span></div>
+      <div><span class="bk">CPU Speed:</span> <span class="bv warn">4.5 GHz</span></div>
+      <div><span class="bk">CPU Temp:</span> <span class="bv warn">80°C</span></div>
+      <div class="bios-sep"></div>
+      <div><span class="bk">Memory Frequency:</span> <span class="bv">DDR4 2666 MHz</span></div>
+      <div><span class="bk">Total Memory:</span> <span class="bv">32768 MB</span></div>
+      <div class="bios-sep"></div>
+      <div><span class="bk">USB Devices:</span> <span class="bv">1 Keyboard, 1 Mouse</span></div>
+      <div><span class="bk">NVMe Storage:</span> <span class="bv">500GB</span></div>
+      <div><span class="bk">SATA6 Storage:</span> <span class="bv">300GB</span></div>
+      <div class="bios-sep"></div>
+      <div><span class="bk">Press &lt;DEL&gt; to enter setup.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ HOME ══════════════════════ -->
+<section id="home" class="sim-section active">
+  <div class="hero">
+    <div class="hero-label">CompTIA A+ 1201 Simulations — May 2026</div>
+    <h1>IT Diagnostic<br>Simulations</h1>
+    <p>Practice real troubleshooting scenarios from the CompTIA A+ exam. Select a simulation below.</p>
+  </div>
+  <div class="home-cards">
+    <div class="home-card" style="border-left:3px solid var(--accent2)" onclick="showSection('printer')">
+      <div style="font-size:2rem;margin-bottom:.8rem">🖨️</div>
+      <div class="badge" style="border-color:var(--accent2);color:var(--accent2)">Sim 01</div>
+      <h3 style="font-size:1.2rem;margin:.4rem 0 .5rem">Printer Repair</h3>
+      <p style="color:var(--muted);font-size:.88rem;line-height:1.5">Diagnose a printer that is smudging and jamming. Select the correct replacement parts using the printer diagram.</p>
+    </div>
+    <div class="home-card" style="border-left:3px solid var(--accent)" onclick="showSection('overclock')">
+      <div style="font-size:2rem;margin-bottom:.8rem">🖥️</div>
+      <div class="badge">Sim 02</div>
+      <h3 style="font-size:1.2rem;margin:.4rem 0 .5rem">PC Troubleshooting</h3>
+      <p style="color:var(--muted);font-size:.88rem;line-height:1.5">A gaming PC locks up after a few minutes. Inspect components and diagnose the cause and resolution.</p>
+    </div>
+    <div class="home-card" style="border-left:3px solid var(--accent3)" onclick="showSection('builder')">
+      <div style="font-size:2rem;margin-bottom:.8rem">🔧</div>
+      <div class="badge" style="border-color:var(--accent3);color:var(--accent3)">Sim 03</div>
+      <h3 style="font-size:1.2rem;margin:.4rem 0 .5rem">PC Builder</h3>
+      <p style="color:var(--muted);font-size:.88rem;line-height:1.5">Configure a gaming workstation and a family PC by selecting the right components for each use case.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ PRINTER SIM ══════════════════════ -->
+<section id="printer" class="sim-section">
+  <div class="section-header">
+    <div class="badge">Simulation 01</div>
+    <h2>Printer Repair</h2>
+  </div>
+
+  <div class="scenario-box">
+    <strong>Scenario:</strong> An office manager reports a printer experiencing performance issues. Printouts are <strong>smudging when handled</strong>. Additionally, when printing on <strong>legal-size paper</strong>, the paper jams before anything is printed on it.<br><br>
+    <strong>Instructions:</strong> Using the available parts list on the left, select the correct replacement part for each slot on the printer diagram. Not all parts are needed — choose carefully.
+  </div>
+
+  <div class="printer-layout">
+    <!-- Parts panel -->
+    <div class="parts-panel">
+      <div class="parts-panel-title">Available Parts</div>
+      <div class="part-item" draggable="true" data-part="TONER"><span>🖤</span> Toner</div>
+      <div class="part-item" draggable="true" data-part="FUSER"><span>🔥</span> Fuser</div>
+      <div class="part-item" draggable="true" data-part="DUPLEXER"><span>↕️</span> Duplexer</div>
+      <div class="part-item" draggable="true" data-part="INK CARTRIDGE"><span>🖊️</span> Ink Cartridge</div>
+      <div class="part-item" draggable="true" data-part="ROLLERS"><span>⚙️</span> Rollers</div>
+      <div style="margin-top:1rem;border-top:1px solid var(--border);padding-top:.8rem">
+        <div class="parts-panel-title">Progress</div>
+        <div class="progress-row">
+          <div class="dot" id="dot1"></div>
+          <div class="dot" id="dot2"></div>
+          <span class="prog-text" id="printer-progress-text">0 / 2 fixed</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Printer diagram -->
+    <div class="printer-diagram-wrap">
+      <div class="card-title" style="margin-bottom:.8rem">Laser Printer — Select the correct replacement part for each slot</div>
+
+      <div class="printer-svg-container" id="printer-svg-wrap">
+
+        <!-- ══ LASER PRINTER SVG ══ -->
+        <svg viewBox="0 0 700 440" xmlns="http://www.w3.org/2000/svg">
+          <!-- Drop shadow -->
+          <ellipse cx="350" cy="432" rx="260" ry="8" fill="rgba(0,0,0,0.35)"/>
+
+          <!-- ── Main Body ── -->
+          <rect x="60" y="60" width="580" height="310" rx="18" fill="#c8cdd6" stroke="#9aa0ad" stroke-width="2"/>
+
+          <!-- Top cap / lid -->
+          <rect x="60" y="60" width="580" height="60" rx="18" fill="#b8bdc8" stroke="#9aa0ad" stroke-width="1.5"/>
+          <rect x="60" y="100" width="580" height="20" fill="#b8bdc8"/>
+
+          <!-- Output tray (paper exit) top surface -->
+          <rect x="100" y="118" width="350" height="16" rx="5" fill="#dde1e8" stroke="#c0c5ce" stroke-width="1"/>
+          <!-- Paper exit slot -->
+          <rect x="110" y="133" width="330" height="5" rx="2" fill="#555"/>
+          <!-- Paper sticking out suggestion -->
+          <rect x="120" y="120" width="120" height="12" rx="1" fill="white" opacity=".75"/>
+          <rect x="125" y="122" width="90" height="8" rx="1" fill="white" opacity=".5"/>
+
+          <!-- Control panel top-right -->
+          <rect x="480" y="70" width="140" height="44" rx="8" fill="#e9ecef" stroke="#ced4da" stroke-width="1"/>
+          <circle cx="504" cy="92" r="8" fill="#4ade80" stroke="#22c55e" stroke-width="1"/>
+          <circle cx="528" cy="92" r="8" fill="#60a5fa" stroke="#3b82f6" stroke-width="1"/>
+          <rect x="548" y="82" width="60" height="20" rx="4" fill="#343a40"/>
+          <rect x="552" y="86" width="16" height="3" rx="1" fill="#4ade80"/>
+          <rect x="552" y="91" width="24" height="3" rx="1" fill="#60a5fa"/>
+          <rect x="552" y="96" width="12" height="3" rx="1" fill="#ffd60a"/>
+
+          <!-- Left vent grille -->
+          <rect x="70" y="155" width="8" height="80" rx="2" fill="#9aa0ad"/>
+          <rect x="83" y="155" width="8" height="80" rx="2" fill="#9aa0ad"/>
+          <rect x="96" y="155" width="8" height="80" rx="2" fill="#9aa0ad"/>
+
+          <!-- Right vent -->
+          <rect x="610" y="155" width="8" height="80" rx="2" fill="#9aa0ad"/>
+          <rect x="623" y="155" width="8" height="80" rx="2" fill="#9aa0ad"/>
+
+          <!-- Internal access cover (front, houses fuser) — intentionally unlabeled -->
+          <rect x="120" y="145" width="200" height="50" rx="6" fill="#bfc4cf" stroke="#9aa0ad" stroke-width="1" stroke-dasharray="5,3"/>
+          <!-- Question mark to hint it's a mystery slot -->
+          <text x="220" y="176" text-anchor="middle" font-family="monospace" font-size="22" fill="#9aa0ad" opacity=".6">?</text>
+
+          <!-- Front body lower section -->
+          <rect x="60" y="200" width="580" height="170" rx="0" fill="#c0c5ce" stroke="#9aa0ad" stroke-width="1"/>
+          <rect x="60" y="195" width="580" height="10" fill="#adb3bc"/>
+
+          <!-- Brand name -->
+          <rect x="270" y="215" width="160" height="22" rx="4" fill="rgba(0,0,0,0.07)"/>
+          <text x="350" y="230" text-anchor="middle" font-family="monospace" font-size="10" fill="#6c757d" letter-spacing="2">LASER JET PRO</text>
+
+          <!-- ── Paper Trays ── -->
+
+          <!-- Tray 1 base (non-interactive, top) -->
+          <rect x="80" y="252" width="540" height="32" rx="4" fill="#d4d8e0" stroke="#b0b5be" stroke-width="1.5"/>
+          <text x="108" y="272" font-family="monospace" font-size="10" fill="#6c757d">Tray 1</text>
+          <rect x="530" y="258" width="80" height="20" rx="3" fill="#c8ccd4"/>
+          <text x="570" y="271" text-anchor="middle" font-family="monospace" font-size="8" fill="#8a8f9a">8.5×11 in</text>
+
+          <!-- Tray 2 — Letter (droppable, WRONG) — highlighted subtly so students know it's interactive -->
+          <rect x="80" y="284" width="540" height="32" rx="0" fill="#cdd1da" stroke="#b0b5be" stroke-width="1.5" id="svg-tray2-rect"/>
+          <text x="108" y="304" font-family="monospace" font-size="10" fill="#6c757d">Tray 2 — Letter</text>
+          <rect x="530" y="290" width="80" height="20" rx="3" fill="#c0c4cc"/>
+          <text x="570" y="303" text-anchor="middle" font-family="monospace" font-size="8" fill="#8a8f9a">8.5×11 in</text>
+
+          <!-- Tray 3 — Legal (droppable, CORRECT for rollers) -->
+          <rect x="80" y="316" width="540" height="38" rx="0" fill="#c5cad4" stroke="#b0b5be" stroke-width="1.5" id="svg-tray3-rect"/>
+          <text x="108" y="339" font-family="monospace" font-size="10" fill="#6c757d">Tray 3</text>
+          <!-- Legal paper size indicator on right end -->
+          <rect x="520" y="322" width="92" height="26" rx="3" fill="#b8bdc8" stroke="#a0a5ae" stroke-width="1"/>
+          <text x="566" y="333" text-anchor="middle" font-family="monospace" font-size="7" fill="#4a5060">Paper Size:</text>
+          <text x="566" y="343" text-anchor="middle" font-family="monospace" font-size="8" fill="#1a2a4a" font-weight="bold">8.5×14 in</text>
+        </svg>
+
+        <!-- ── OVERLAY DROPDOWNS ── -->
+
+        <!-- Slot A: Internal component (fuser area) — deliberately not named -->
+        <div class="p-overlay" style="top:31%;left:33%"
+             id="overlay-fuser"
+             ondragover="event.preventDefault()"
+             ondrop="handlePrinterDrop(event,'FUSER','select-fuser','dot1')">
+          <div class="p-overlay-label">Slot A — Internal Component</div>
+          <select id="select-fuser" onchange="handlePrinterSelect('FUSER','select-fuser','dot1')">
+            <option value="">— Select replacement part —</option>
+            <option value="TONER">Toner</option>
+            <option value="FUSER">Fuser</option>
+            <option value="DUPLEXER">Duplexer</option>
+            <option value="INK CARTRIDGE">Ink Cartridge</option>
+            <option value="ROLLERS">Rollers</option>
+          </select>
+        </div>
+
+        <!-- Slot B: Tray 2 — Letter (any selection = wrong) -->
+        <div class="p-overlay" style="top:66%;right:3%"
+             id="overlay-tray2"
+             ondragover="event.preventDefault()"
+             ondrop="handlePrinterDrop(event,'__WRONG_TRAY2__','select-tray2',null)">
+          <div class="p-overlay-label">Tray 2 — Letter</div>
+          <select id="select-tray2" onchange="handlePrinterSelect('__WRONG_TRAY2__','select-tray2',null)">
+            <option value="">— Select replacement part —</option>
+            <option value="TONER">Toner</option>
+            <option value="FUSER">Fuser</option>
+            <option value="DUPLEXER">Duplexer</option>
+            <option value="INK CARTRIDGE">Ink Cartridge</option>
+            <option value="ROLLERS">Rollers</option>
+          </select>
+        </div>
+
+        <!-- Slot C: Tray 3 — Legal 8.5x14 (correct = ROLLERS) -->
+        <div class="p-overlay" style="bottom:2%;right:3%"
+             id="overlay-tray3"
+             ondragover="event.preventDefault()"
+             ondrop="handlePrinterDrop(event,'ROLLERS','select-tray3','dot2')">
+          <div class="p-overlay-label">Tray 3 — 8.5×14 in</div>
+          <select id="select-tray3" onchange="handlePrinterSelect('ROLLERS','select-tray3','dot2')">
+            <option value="">— Select replacement part —</option>
+            <option value="TONER">Toner</option>
+            <option value="FUSER">Fuser</option>
+            <option value="DUPLEXER">Duplexer</option>
+            <option value="INK CARTRIDGE">Ink Cartridge</option>
+            <option value="ROLLERS">Rollers</option>
+          </select>
+        </div>
+
+      </div><!-- /printer-svg-container -->
+
+      <div id="printer-feedback" class="feedback"></div>
+      <div class="hint-box" id="printer-hint">
+        💡 Smudging when handled = toner not bonding to paper properly = a component inside the printer that fuses toner to the page. | Paper jams on 8.5×14 in = the feed mechanism inside the tray that handles that specific paper size.
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="toggleHint('printer-hint')">💡 Hint</button>
+        <button class="btn btn-secondary" onclick="resetPrinter()">↺ Reset</button>
+      </div>
+    </div><!-- /printer-diagram-wrap -->
+  </div><!-- /printer-layout -->
+</section>
+
+<!-- ══════════════════════ OVERCLOCKING SIM ══════════════════════ -->
+<section id="overclock" class="sim-section">
+  <div class="section-header">
+    <div class="badge" style="border-color:var(--accent);color:var(--accent)">Simulation 02</div>
+    <h2>PC Diagnosis</h2>
+  </div>
+
+  <div class="scenario-box" style="border-left-color:var(--accent)">
+    <strong>Scenario:</strong> Kevin built a gaming PC from individual components. The OS starts up, but within a <strong>few minutes the machine locks up</strong>. The customer brought the computer to a technician to diagnose the issue.<br><br>
+    <strong>Instructions:</strong> Click each component label on the PC to view its specifications. Then select the appropriate cause and resolution in the panel on the right.
+  </div>
+
+  <div class="oc-layout">
+    <div class="pc-diagram-wrap">
+      <div class="card-title" style="margin-bottom:.8rem">Gaming PC — Click components to inspect specs</div>
+      <div class="pc-svg-container" id="oc-svg-wrap">
+
+        <!-- ══ PC TOWER SVG ══ -->
+        <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="rgbG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff0080"/>
+              <stop offset="33%" stop-color="#7700ff"/>
+              <stop offset="66%" stop-color="#0066ff"/>
+              <stop offset="100%" stop-color="#00ffcc"/>
+            </linearGradient>
+          </defs>
+          <!-- Shadow -->
+          <ellipse cx="220" cy="492" rx="155" ry="8" fill="rgba(0,0,0,0.4)"/>
+          <!-- Outer case -->
+          <rect x="70" y="20" width="210" height="455" rx="14" fill="#1a1d24" stroke="#2d3244" stroke-width="2"/>
+          <!-- Inner bezel -->
+          <rect x="74" y="24" width="202" height="447" rx="12" fill="#1e2230"/>
+          <!-- Tempered glass panel area -->
+          <rect x="78" y="55" width="194" height="370" rx="8" fill="rgba(80,100,160,0.06)" stroke="#3a4060" stroke-width=".5"/>
+          <!-- RGB strip left -->
+          <rect x="74" y="80" width="4" height="290" rx="2" fill="url(#rgbG)" opacity=".8"/>
+          <!-- Power button -->
+          <circle cx="240" cy="40" r="9" fill="#0d0f14" stroke="#2a2f42" stroke-width="1.5"/>
+          <circle cx="240" cy="40" r="4.5" fill="#1a5a3a"/>
+          <!-- USB ports -->
+          <rect x="160" y="32" width="14" height="9" rx="1" fill="#0d0f14" stroke="#333"/>
+          <rect x="178" y="32" width="14" height="9" rx="1" fill="#0d0f14" stroke="#333"/>
+          <!-- PSU (top) -->
+          <rect x="90" y="30" width="180" height="42" rx="5" fill="#252a38" stroke="#2a2f42" stroke-width="1"/>
+          <rect x="200" y="34" width="60" height="34" rx="3" fill="#1a1d24"/>
+          <circle cx="215" cy="51" r="11" fill="#0d0f14" stroke="#333"/>
+          <!-- PSU fan lines -->
+          <line x1="207" y1="43" x2="223" y2="59" stroke="#333" stroke-width="1"/>
+          <line x1="223" y1="43" x2="207" y2="59" stroke="#333" stroke-width="1"/>
+          <circle cx="215" cy="51" r="4" fill="#1a1d24"/>
+          <!-- Motherboard PCB -->
+          <rect x="90" y="80" width="78" height="100" rx="3" fill="#0d2a1a" stroke="#1a4a2a" stroke-width="1"/>
+          <!-- CPU socket -->
+          <rect x="97" y="87" width="56" height="56" rx="2" fill="#1a3a2a" stroke="#2a5a3a" stroke-width="1"/>
+          <rect x="103" y="93" width="44" height="44" rx="1" fill="#0d1f14"/>
+          <rect x="107" y="97" width="36" height="36" rx="1" fill="#2a4a3a" stroke="#3a6a4a" stroke-width=".5"/>
+          <!-- CPU thermal paste hint -->
+          <circle cx="125" cy="115" r="8" fill="rgba(200,180,100,0.15)" stroke="rgba(200,180,100,0.3)" stroke-width="1"/>
+          <!-- RAM sticks -->
+          <rect x="176" y="80" width="11" height="88" rx="1" fill="#1a3050" stroke="#2a4070"/>
+          <rect x="191" y="80" width="11" height="88" rx="1" fill="#1a3050" stroke="#2a4070"/>
+          <rect x="177" y="81" width="9" height="86" rx="1" fill="#0d1a30"/>
+          <rect x="192" y="81" width="9" height="86" rx="1" fill="#0d1a30"/>
+          <!-- RAM RGB top -->
+          <rect x="177" y="81" width="9" height="8" rx="1" fill="rgba(100,150,255,0.45)"/>
+          <rect x="192" y="81" width="9" height="8" rx="1" fill="rgba(100,150,255,0.45)"/>
+          <!-- GPU (large card) -->
+          <rect x="90" y="210" width="172" height="60" rx="4" fill="#1a1f2e" stroke="#2a2f45" stroke-width="1.5"/>
+          <rect x="94" y="214" width="115" height="52" rx="2" fill="#0d1020"/>
+          <!-- GPU fans -->
+          <circle cx="122" cy="240" r="20" fill="#141820" stroke="#1e2230"/>
+          <circle cx="122" cy="240" r="13" fill="#1a1f2e"/>
+          <circle cx="122" cy="240" r="3.5" fill="#0d1020"/>
+          <circle cx="165" cy="240" r="20" fill="#141820" stroke="#1e2230"/>
+          <circle cx="165" cy="240" r="13" fill="#1a1f2e"/>
+          <circle cx="165" cy="240" r="3.5" fill="#0d1020"/>
+          <!-- GPU bracket -->
+          <rect x="209" y="212" width="50" height="56" rx="2" fill="#252a38" stroke="#333"/>
+          <rect x="215" y="224" width="38" height="4" rx="1" fill="#333"/>
+          <rect x="215" y="234" width="38" height="4" rx="1" fill="#333"/>
+          <rect x="215" y="244" width="26" height="4" rx="1" fill="#333"/>
+          <!-- Storage drives -->
+          <rect x="90" y="305" width="80" height="30" rx="3" fill="#1e2230" stroke="#2a2f42"/>
+          <rect x="95" y="309" width="70" height="22" rx="2" fill="#0d0f14"/>
+          <text x="130" y="323" text-anchor="middle" font-family="monospace" font-size="7" fill="#3a4060">NVMe SSD</text>
+          <rect x="182" y="305" width="80" height="30" rx="3" fill="#1e2230" stroke="#2a2f42"/>
+          <rect x="187" y="309" width="70" height="22" rx="2" fill="#0d0f14"/>
+          <text x="222" y="323" text-anchor="middle" font-family="monospace" font-size="7" fill="#3a4060">SATA HDD</text>
+          <!-- Liquid cooling radiator -->
+          <rect x="90" y="355" width="172" height="40" rx="3" fill="#141a28" stroke="#1e2a38"/>
+          <!-- Rad fins -->
+          <line x1="100" y1="357" x2="100" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="112" y1="357" x2="112" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="124" y1="357" x2="124" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="136" y1="357" x2="136" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="148" y1="357" x2="148" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="160" y1="357" x2="160" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="172" y1="357" x2="172" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="184" y1="357" x2="184" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="196" y1="357" x2="196" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="208" y1="357" x2="208" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="220" y1="357" x2="220" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="232" y1="357" x2="232" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="244" y1="357" x2="244" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <line x1="254" y1="357" x2="254" y2="393" stroke="#1e2a38" stroke-width="1.2"/>
+          <!-- Rad fans -->
+          <circle cx="119" cy="374" r="14" fill="rgba(0,0,0,0.3)" stroke="#1e2a38"/>
+          <circle cx="233" cy="374" r="14" fill="rgba(0,0,0,0.3)" stroke="#1e2a38"/>
+          <!-- Bottom vent -->
+          <rect x="90" y="408" width="172" height="22" rx="3" fill="#141820" stroke="#1e2230"/>
+          <line x1="100" y1="410" x2="100" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="112" y1="410" x2="112" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="124" y1="410" x2="124" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="136" y1="410" x2="136" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="148" y1="410" x2="148" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="160" y1="410" x2="160" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="172" y1="410" x2="172" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="184" y1="410" x2="184" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="196" y1="410" x2="196" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="208" y1="410" x2="208" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="220" y1="410" x2="220" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="232" y1="410" x2="232" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="244" y1="410" x2="244" y2="428" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="254" y1="410" x2="254" y2="428" stroke="#1e2a38" stroke-width="1"/>
+        </svg>
+
+        <!-- PC hotspot buttons -->
+        <button class="pc-hotspot" style="top:24%;left:46%" onclick="showPCSpec(event,'cpu')">🔲 CPU</button>
+        <button class="pc-hotspot" style="top:6%;left:46%" onclick="showPCSpec(event,'psu')">⚡ PSU</button>
+        <button class="pc-hotspot" style="top:30%;left:46%" onclick="showPCSpec(event,'memory')">💾 Memory</button>
+        <button class="pc-hotspot" style="top:43%;left:46%" onclick="showPCSpec(event,'gpu')">🎮 Video Card</button>
+        <button class="pc-hotspot" style="top:17%;left:46%" onclick="showPCSpec(event,'mobo')">📋 Motherboard</button>
+        <button class="pc-hotspot" style="top:72%;left:46%" onclick="showPCSpec(event,'cooling')">❄️ Liquid Cooling</button>
+        <button class="pc-hotspot" style="top:64%;left:27%" onclick="showPCSpec(event,'storage')">💿 Storage</button>
+        <button class="pc-hotspot" style="top:2%;right:2%;border-color:var(--warning);color:var(--warning)" onclick="openBios()">🖥 BIOS Info ▶</button>
+
+        <!-- Spec popup -->
+        <div class="spec-popup" id="spec-popup" style="display:none">
+          <span class="spec-close" onclick="closeSpecPopup()">✕</span>
+          <div class="spec-popup-title" id="spec-popup-title"></div>
+          <div id="spec-popup-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagnosis panel -->
+    <div class="diag-panel">
+      <div class="card-title">Diagnosis</div>
+      <div class="diag-label">CAUSE</div>
+      <select class="diag-select" id="cause-select">
+        <option value="">Select a cause...</option>
+        <option value="overheating">Overheating</option>
+        <option value="incompatibility">Component incompatibility</option>
+        <option value="insufficient-power">Insufficient power</option>
+        <option value="overclocking">Overclocking</option>
+      </select>
+      <div class="diag-label">RESOLUTION</div>
+      <select class="diag-select" id="resolution-select">
+        <option value="">Select a resolution...</option>
+        <option value="replace-psu">Replace PSU with higher wattage</option>
+        <option value="update-firmware">Update motherboard firmware</option>
+        <option value="larger-radiator">Install larger radiator</option>
+        <option value="lower-clock">Lower CPU clock speed</option>
+        <option value="increase-multiplier">Increase CPU multiplier</option>
+        <option value="chkdsk">Run CHKDSK on NVMe drive</option>
+        <option value="thermal-paste">Replace thermal paste</option>
+        <option value="decrease-voltage">Decrease CPU voltage</option>
+        <option value="memory-freq">Decrease memory module frequency</option>
+        <option value="replace-gpu">Replace GPU with lower model</option>
+      </select>
+      <button class="btn btn-primary" style="width:100%" onclick="checkOCDiagnosis()">✓ Submit Diagnosis</button>
+      <div id="oc-feedback" class="feedback"></div>
+      <div class="hint-box" id="oc-hint">
+        💡 Click the BIOS Info button and compare the CPU speed shown there to the base clock listed in the CPU spec panel. Something doesn't add up between what the chip is rated for vs. how fast it's actually running.
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="toggleHint('oc-hint')">💡 Hint</button>
+        <button class="btn btn-secondary" onclick="resetOC()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ PC BUILDER ══════════════════════ -->
+<section id="builder" class="sim-section">
+  <div class="section-header">
+    <div class="badge" style="border-color:var(--accent3);color:var(--accent3)">Simulation 03</div>
+    <h2>PC Builder</h2>
+  </div>
+
+  <div class="scenario-box" style="border-left-color:var(--accent3)">
+    <strong>Scenario:</strong> A customer wants two new desktop computers. Select the correct components for each build based on the requirements listed for each workstation.
+  </div>
+
+  <div class="builder-tabs">
+    <button class="builder-tab active" onclick="switchBuilder('gaming')">🎮 Gaming Workstation</button>
+    <button class="builder-tab" onclick="switchBuilder('family')">👨‍👩‍👧 Family Workstation</button>
+  </div>
+
+  <!-- GAMING -->
+  <div class="builder-content active" id="build-gaming">
+    <div class="card" style="margin-bottom:1rem;border-left:3px solid var(--accent2)">
+      <div class="card-title">Customer Requirements — Gaming</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.4rem;font-size:.85rem;color:var(--muted);line-height:1.8">
+        <div>🎮 Play newest games at high frame rate</div><div>⚡ Fast game load times</div>
+        <div>💾 Enough storage for several games</div><div>🔊 High-end audio</div>
+        <div>💰 No concern about cost</div><div>🪟 Running current Windows OS</div>
+      </div>
+    </div>
+
+    <div class="builder-pc-wrap">
+      <div class="builder-pc-svg" id="gaming-pc-svg">
+        <!-- Gaming PC SVG -->
+        <svg viewBox="0 0 560 480" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="rgbG2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff0080"/>
+              <stop offset="50%" stop-color="#7700ff"/>
+              <stop offset="100%" stop-color="#00ffcc"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="215" cy="474" rx="155" ry="7" fill="rgba(0,0,0,0.35)"/>
+          <rect x="60" y="16" width="210" height="450" rx="14" fill="#1a1d24" stroke="#2d3244" stroke-width="2"/>
+          <rect x="64" y="20" width="202" height="442" rx="12" fill="#1e2230"/>
+          <rect x="68" y="52" width="194" height="362" rx="8" fill="rgba(80,100,160,0.06)" stroke="#3a4060" stroke-width=".5"/>
+          <rect x="64" y="72" width="4" height="280" rx="2" fill="url(#rgbG2)" opacity=".85"/>
+          <circle cx="236" cy="36" r="9" fill="#0d0f14" stroke="#2a2f42" stroke-width="1.5"/>
+          <circle cx="236" cy="36" r="4.5" fill="#1a5a3a"/>
+          <!-- PSU -->
+          <rect x="80" y="26" width="182" height="42" rx="5" fill="#252a38" stroke="#2a2f42"/>
+          <rect x="198" y="30" width="52" height="34" rx="3" fill="#1a1d24"/>
+          <circle cx="211" cy="47" r="10" fill="#0d0f14" stroke="#333"/>
+          <!-- Mobo + CPU -->
+          <rect x="80" y="76" width="82" height="100" rx="3" fill="#0d2a1a" stroke="#1a4a2a"/>
+          <rect x="88" y="84" width="56" height="56" rx="2" fill="#1a3a2a" stroke="#2a5a3a"/>
+          <rect x="94" y="90" width="44" height="44" rx="1" fill="#0d1f14"/>
+          <rect x="98" y="94" width="36" height="36" rx="1" fill="#2a4a3a" stroke="#3a6a4a" stroke-width=".5"/>
+          <!-- RAM -->
+          <rect x="172" y="76" width="12" height="90" rx="1" fill="#1a3050" stroke="#2a4070"/>
+          <rect x="188" y="76" width="12" height="90" rx="1" fill="#1a3050" stroke="#2a4070"/>
+          <rect x="173" y="77" width="10" height="88" rx="1" fill="#0d1a30"/>
+          <rect x="189" y="77" width="10" height="88" rx="1" fill="#0d1a30"/>
+          <rect x="173" y="77" width="10" height="8" rx="1" fill="rgba(100,150,255,0.45)"/>
+          <rect x="189" y="77" width="10" height="8" rx="1" fill="rgba(100,150,255,0.45)"/>
+          <!-- GPU -->
+          <rect x="80" y="204" width="178" height="60" rx="4" fill="#1a1f2e" stroke="#2a2f45" stroke-width="1.5"/>
+          <rect x="84" y="208" width="118" height="52" rx="2" fill="#0d1020"/>
+          <circle cx="114" cy="234" r="20" fill="#141820" stroke="#1e2230"/>
+          <circle cx="114" cy="234" r="13" fill="#1a1f2e"/>
+          <circle cx="114" cy="234" r="3.5" fill="#0d1020"/>
+          <circle cx="158" cy="234" r="20" fill="#141820" stroke="#1e2230"/>
+          <circle cx="158" cy="234" r="13" fill="#1a1f2e"/>
+          <circle cx="158" cy="234" r="3.5" fill="#0d1020"/>
+          <rect x="202" y="206" width="54" height="56" rx="2" fill="#252a38" stroke="#333"/>
+          <rect x="208" y="218" width="40" height="4" rx="1" fill="#333"/>
+          <rect x="208" y="228" width="40" height="4" rx="1" fill="#333"/>
+          <rect x="208" y="238" width="28" height="4" rx="1" fill="#333"/>
+          <!-- Storage -->
+          <rect x="80" y="298" width="82" height="28" rx="3" fill="#1e2230" stroke="#2a2f42"/>
+          <rect x="84" y="302" width="74" height="20" rx="2" fill="#0d0f14"/>
+          <text x="121" y="315" text-anchor="middle" font-family="monospace" font-size="7" fill="#3a4060">NVMe SSD</text>
+          <rect x="174" y="298" width="82" height="28" rx="3" fill="#1e2230" stroke="#2a2f42"/>
+          <rect x="178" y="302" width="74" height="20" rx="2" fill="#0d0f14"/>
+          <text x="215" y="315" text-anchor="middle" font-family="monospace" font-size="7" fill="#3a4060">HDD</text>
+          <!-- Radiator -->
+          <rect x="80" y="348" width="178" height="38" rx="3" fill="#141a28" stroke="#1e2a38"/>
+          <line x1="91" y1="350" x2="91" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="103" y1="350" x2="103" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="115" y1="350" x2="115" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="127" y1="350" x2="127" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="139" y1="350" x2="139" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="151" y1="350" x2="151" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="163" y1="350" x2="163" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="175" y1="350" x2="175" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="187" y1="350" x2="187" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="199" y1="350" x2="199" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="211" y1="350" x2="211" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="223" y1="350" x2="223" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="235" y1="350" x2="235" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="247" y1="350" x2="247" y2="384" stroke="#1e2a38" stroke-width="1"/>
+          <circle cx="116" cy="366" r="13" fill="rgba(0,0,0,0.25)" stroke="#1e2a38"/>
+          <circle cx="222" cy="366" r="13" fill="rgba(0,0,0,0.25)" stroke="#1e2a38"/>
+          <!-- Bottom vent -->
+          <rect x="80" y="400" width="178" height="20" rx="3" fill="#141820" stroke="#1e2230"/>
+          <line x1="91" y1="402" x2="91" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="103" y1="402" x2="103" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="115" y1="402" x2="115" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="127" y1="402" x2="127" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="139" y1="402" x2="139" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="151" y1="402" x2="151" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="163" y1="402" x2="163" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="175" y1="402" x2="175" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="187" y1="402" x2="187" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="199" y1="402" x2="199" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="211" y1="402" x2="211" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="223" y1="402" x2="223" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="235" y1="402" x2="235" y2="418" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="247" y1="402" x2="247" y2="418" stroke="#1e2a38" stroke-width="1"/>
+        </svg>
+        <!-- Gaming selector callouts -->
+        <div class="sel-callout" id="gc-cpu" style="top:4%;left:40%"><div class="sel-callout-label">🔲 Microprocessor <span id="ri-g-cpu"></span></div><select id="sel-g-cpu"><option value="">Select...</option><option value="i3">Intel Core i3</option><option value="i7">Intel Core i7</option><option value="xeon">Intel Xeon</option><option value="arm">ARM Cortex</option></select></div>
+        <div class="sel-callout" id="gc-gpu" style="top:43%;left:40%"><div class="sel-callout-label">🎮 Video Card <span id="ri-g-gpu"></span></div><select id="sel-g-gpu"><option value="">Select...</option><option value="discrete">Discrete GPU</option><option value="onboard">On board video</option></select></div>
+        <div class="sel-callout" id="gc-ram" style="top:19%;left:40%"><div class="sel-callout-label">💾 RAM <span id="ri-g-ram"></span></div><select id="sel-g-ram"><option value="">Select...</option><option value="16ddr5ecc">16GB DDR5 ECC</option><option value="4ddr5ecc">4GB DDR5 ECC</option><option value="8ddr5">8GB DDR5</option><option value="8sodimm">8GB SODIMM</option><option value="16ddr5">16GB DDR5</option></select></div>
+        <div class="sel-callout" id="gc-hdd" style="top:63%;left:40%"><div class="sel-callout-label">💿 Hard Drive <span id="ri-g-hdd"></span></div><select id="sel-g-hdd"><option value="">Select...</option><option value="500hdd">500GB HDD</option><option value="4thdd">4TB HDD</option><option value="256ssd">256GB SSD</option><option value="1tssd">1TB SSD</option></select></div>
+        <div class="sel-callout" id="gc-sound" style="top:77%;left:40%"><div class="sel-callout-label">🔊 Sound Card <span id="ri-g-sound"></span></div><select id="sel-g-sound"><option value="">Select...</option><option value="onboard">On board sound</option><option value="surround">7.1 surround card</option></select></div>
+        <div class="sel-callout" id="gc-periph" style="top:90%;left:40%"><div class="sel-callout-label">🎧 Peripherals <span id="ri-g-periph"></span></div><select id="sel-g-periph"><option value="">Select...</option><option value="headset">Headset</option><option value="webcam">Web cam</option><option value="mic">External microphone</option></select></div>
+      </div>
+    </div>
+
+    <div id="gaming-score" class="score-bar" style="display:none"><div><div class="score-num" id="gaming-score-num">0/6</div><div class="score-label">correct</div></div><div id="gaming-score-msg" style="color:var(--muted);font-size:.75rem"></div></div>
+    <div id="gaming-feedback" class="feedback"></div>
+    <div class="hint-box" id="gaming-hint">💡 Gaming = max performance. High-end CPU (i7), dedicated discrete GPU, 16GB DDR5 (not ECC — that's for servers), 1TB SSD for fast load times, 7.1 surround sound card, headset for gaming.</div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="checkBuild('gaming')">✓ Check Build</button>
+      <button class="btn btn-secondary" onclick="toggleHint('gaming-hint')">💡 Hint</button>
+      <button class="btn btn-secondary" onclick="resetBuild('gaming')">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- FAMILY -->
+  <div class="builder-content" id="build-family">
+    <div class="card" style="margin-bottom:1rem;border-left:3px solid var(--accent3)">
+      <div class="card-title">Customer Requirements — Family</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.4rem;font-size:.85rem;color:var(--muted);line-height:1.8">
+        <div>📝 Word processing &amp; web surfing</div><div>📹 Video conferencing</div>
+        <div>💰 Minimal cost</div><div>🪟 Running current Windows OS</div>
+      </div>
+    </div>
+
+    <div class="builder-pc-wrap">
+      <div class="builder-pc-svg" id="family-pc-svg">
+        <!-- Family PC SVG (same tower, less RGB) -->
+        <svg viewBox="0 0 560 480" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="rgbG3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="100%" stop-color="#34d399"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="215" cy="474" rx="155" ry="7" fill="rgba(0,0,0,0.35)"/>
+          <rect x="60" y="16" width="210" height="450" rx="14" fill="#1a1d24" stroke="#2d3244" stroke-width="2"/>
+          <rect x="64" y="20" width="202" height="442" rx="12" fill="#1e2230"/>
+          <rect x="68" y="52" width="194" height="362" rx="8" fill="rgba(80,100,160,0.04)" stroke="#3a4060" stroke-width=".5"/>
+          <rect x="64" y="72" width="3" height="200" rx="2" fill="url(#rgbG3)" opacity=".4"/>
+          <circle cx="236" cy="36" r="9" fill="#0d0f14" stroke="#2a2f42" stroke-width="1.5"/>
+          <circle cx="236" cy="36" r="4.5" fill="#1a5a3a"/>
+          <!-- PSU -->
+          <rect x="80" y="26" width="182" height="42" rx="5" fill="#252a38" stroke="#2a2f42"/>
+          <rect x="198" y="30" width="52" height="34" rx="3" fill="#1a1d24"/>
+          <circle cx="211" cy="47" r="10" fill="#0d0f14" stroke="#333"/>
+          <!-- Mobo + CPU (smaller) -->
+          <rect x="80" y="76" width="82" height="100" rx="3" fill="#0d2a1a" stroke="#1a4a2a"/>
+          <rect x="88" y="84" width="50" height="50" rx="2" fill="#1a3a2a" stroke="#2a5a3a"/>
+          <rect x="94" y="90" width="38" height="38" rx="1" fill="#0d1f14"/>
+          <rect x="98" y="94" width="30" height="30" rx="1" fill="#2a4a3a" stroke="#3a6a4a" stroke-width=".5"/>
+          <!-- RAM (1 stick for budget) -->
+          <rect x="172" y="76" width="12" height="90" rx="1" fill="#1a3050" stroke="#2a4070"/>
+          <rect x="173" y="77" width="10" height="88" rx="1" fill="#0d1a30"/>
+          <!-- No discrete GPU — just integrated label -->
+          <rect x="80" y="204" width="178" height="30" rx="3" fill="#1a1f2e" stroke="#2a2f45"/>
+          <text x="169" y="223" text-anchor="middle" font-family="monospace" font-size="8" fill="#3a4060">Integrated Graphics</text>
+          <!-- Storage HDD -->
+          <rect x="80" y="260" width="178" height="36" rx="3" fill="#1e2230" stroke="#2a2f42"/>
+          <rect x="85" y="265" width="168" height="26" rx="2" fill="#0d0f14"/>
+          <text x="169" y="281" text-anchor="middle" font-family="monospace" font-size="7" fill="#3a4060">Storage Bay</text>
+          <!-- Cooling: basic fan -->
+          <rect x="80" y="330" width="178" height="40" rx="3" fill="#141a28" stroke="#1e2a38"/>
+          <circle cx="169" cy="350" r="16" fill="rgba(0,0,0,0.2)" stroke="#1e2a38"/>
+          <!-- Bottom vent -->
+          <rect x="80" y="390" width="178" height="20" rx="3" fill="#141820" stroke="#1e2230"/>
+          <line x1="91" y1="392" x2="91" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="103" y1="392" x2="103" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="115" y1="392" x2="115" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="127" y1="392" x2="127" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="139" y1="392" x2="139" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="151" y1="392" x2="151" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="163" y1="392" x2="163" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="175" y1="392" x2="175" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="187" y1="392" x2="187" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="199" y1="392" x2="199" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="211" y1="392" x2="211" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="223" y1="392" x2="223" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="235" y1="392" x2="235" y2="408" stroke="#1e2a38" stroke-width="1"/>
+          <line x1="247" y1="392" x2="247" y2="408" stroke="#1e2a38" stroke-width="1"/>
+        </svg>
+        <!-- Family selector callouts -->
+        <div class="sel-callout" id="fc-cpu" style="top:4%;left:40%"><div class="sel-callout-label">🔲 Microprocessor <span id="ri-f-cpu"></span></div><select id="sel-f-cpu"><option value="">Select...</option><option value="i3">Intel Core i3</option><option value="i7">Intel Core i7</option><option value="xeon">Intel Xeon</option><option value="arm">ARM Cortex</option></select></div>
+        <div class="sel-callout" id="fc-gpu" style="top:43%;left:40%"><div class="sel-callout-label">🎮 Video Card <span id="ri-f-gpu"></span></div><select id="sel-f-gpu"><option value="">Select...</option><option value="discrete">Discrete GPU</option><option value="onboard">On board video</option></select></div>
+        <div class="sel-callout" id="fc-ram" style="top:19%;left:40%"><div class="sel-callout-label">💾 RAM <span id="ri-f-ram"></span></div><select id="sel-f-ram"><option value="">Select...</option><option value="16ddr5ecc">16GB DDR5 ECC</option><option value="4ddr5ecc">4GB DDR5 ECC</option><option value="8ddr5">8GB DDR5</option><option value="8sodimm">8GB SODIMM</option><option value="16ddr5">16GB DDR5</option></select></div>
+        <div class="sel-callout" id="fc-hdd" style="top:55%;left:40%"><div class="sel-callout-label">💿 Hard Drive <span id="ri-f-hdd"></span></div><select id="sel-f-hdd"><option value="">Select...</option><option value="500hdd">500GB HDD</option><option value="4thdd">4TB HDD</option><option value="256ssd">256GB SSD</option><option value="1tssd">1TB SSD</option></select></div>
+        <div class="sel-callout" id="fc-sound" style="top:70%;left:40%"><div class="sel-callout-label">🔊 Sound Card <span id="ri-f-sound"></span></div><select id="sel-f-sound"><option value="">Select...</option><option value="onboard">On board sound</option><option value="surround">7.1 surround card</option></select></div>
+        <div class="sel-callout" id="fc-periph" style="top:84%;left:40%"><div class="sel-callout-label">📷 Peripherals <span id="ri-f-periph"></span></div><select id="sel-f-periph"><option value="">Select...</option><option value="headset">Headset</option><option value="webcam">Web cam</option><option value="mic">External microphone</option></select></div>
+      </div>
+    </div>
+
+    <div id="family-score" class="score-bar" style="display:none"><div><div class="score-num" id="family-score-num">0/6</div><div class="score-label">correct</div></div><div id="family-score-msg" style="color:var(--muted);font-size:.75rem"></div></div>
+    <div id="family-feedback" class="feedback"></div>
+    <div class="hint-box" id="family-hint">💡 Family = budget basics. i3 for everyday tasks, onboard video (no gaming needed), 8GB DDR5 (plenty for browsing/calls), 500GB HDD (affordable), onboard sound, webcam for video conferencing.</div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="checkBuild('family')">✓ Check Build</button>
+      <button class="btn btn-secondary" onclick="toggleHint('family-hint')">💡 Hint</button>
+      <button class="btn btn-secondary" onclick="resetBuild('family')">↺ Reset</button>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ─── SECTION NAV ─── */
+function showSection(id) {
+  document.querySelectorAll('.sim-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const ids = ['home','printer','overclock','builder'];
+  document.querySelectorAll('.nav-tab').forEach((t,i) => t.classList.toggle('active', ids[i] === id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggleHint(id) {
+  document.getElementById(id).classList.toggle('visible');
+}
+
+/* ══════════════════════════════════
+   PRINTER SIM
+══════════════════════════════════ */
+let printerState = {fuser:false, rollers:false};
+
+// drag events
+document.querySelectorAll('.part-item').forEach(item => {
+  item.addEventListener('dragstart', e => {
+    e.dataTransfer.setData('text/plain', item.dataset.part);
+    item.classList.add('dragging');
+  });
+  item.addEventListener('dragend', () => item.classList.remove('dragging'));
+});
+
+function handlePrinterDrop(event, correctPart, selectId, dotId) {
+  event.preventDefault();
+  const dropped = event.dataTransfer.getData('text/plain');
+  processPrinterAnswer(correctPart, dropped, selectId, dotId);
+}
+
+function handlePrinterSelect(correctPart, selectId, dotId) {
+  const val = document.getElementById(selectId).value;
+  if (!val) return;
+  processPrinterAnswer(correctPart, val, selectId, dotId);
+}
+
+function processPrinterAnswer(correctPart, chosen, selectId, dotId) {
+  const sel = document.getElementById(selectId);
+  const fb  = document.getElementById('printer-feedback');
+
+  if (sel.dataset.locked === 'true') return; // already correct, locked
+
+  if (correctPart === '__WRONG_TRAY2__') {
+    // Any selection on Tray 2 is wrong
+    sel.className = 'incorrect';
+    fb.className = 'feedback error';
+    fb.textContent = '✗ Tray 2 handles letter-size paper (8.5×11 in) and has no reported issues. Check the tray that uses 8.5×14 in paper.';
+    setTimeout(() => { sel.value = ''; sel.className = ''; }, 1500);
+    return;
+  }
+
+  if (chosen === correctPart) {
+    sel.className = 'correct';
+    sel.dataset.locked = 'true';
+    if (dotId) document.getElementById(dotId).classList.add('filled');
+    if (correctPart === 'FUSER')   printerState.fuser   = true;
+    if (correctPart === 'ROLLERS') printerState.rollers = true;
+    const count = (printerState.fuser?1:0)+(printerState.rollers?1:0);
+    document.getElementById('printer-progress-text').textContent = `${count} / 2 fixed`;
+    if (printerState.fuser && printerState.rollers) {
+      fb.className = 'feedback success';
+      fb.textContent = '✅ Correct! Both faulty components replaced. The fuser resolves smudging; the Tray 3 rollers resolve the legal-size paper jam. Printer is back online!';
+    } else {
+      fb.className = 'feedback info';
+      fb.textContent = `✅ ${correctPart==='FUSER'?'Slot A fixed — smudging resolved!':'Tray 3 fixed — paper jam resolved!'} Find the other faulty component.`;
+    }
+  } else {
+    sel.className = 'incorrect';
+    fb.className = 'feedback error';
+    fb.textContent = `✗ "${chosen}" is not correct for this slot. Think about what symptom this position relates to.`;
+    setTimeout(() => { sel.value = ''; sel.className = ''; }, 1500);
+  }
+}
+
+function resetPrinter() {
+  printerState = {fuser:false, rollers:false};
+  ['select-fuser','select-tray2','select-tray3'].forEach(id => {
+    const s = document.getElementById(id);
+    if (s) { s.value=''; s.className=''; s.dataset.locked=''; }
+  });
+  document.getElementById('dot1').classList.remove('filled');
+  document.getElementById('dot2').classList.remove('filled');
+  document.getElementById('printer-progress-text').textContent = '0 / 2 fixed';
+  const fb = document.getElementById('printer-feedback');
+  fb.className='feedback'; fb.textContent='';
+}
+
+/* ══════════════════════════════════
+   OVERCLOCKING SIM
+══════════════════════════════════ */
+const specs = {
+  cpu:     {title:'CPU',           rows:[['Architecture','x64 10-core'],['Base Clock','3.2GHz'],['TDP','165W'],['Junction Temp','94°C max'],['L1 Cache','19.25MB']]},
+  psu:     {title:'Power Supply',  rows:[['Wattage','750W'],['Connector','ATX + ATX 12V'],['Efficiency','90% (Gold)'],['Input','110V'],['Rail','+12V single']]},
+  memory:  {title:'Memory',        rows:[['Capacity','32GB'],['Type','DDR4-2666'],['Standard','PC4-21300'],['Voltage','1.2V'],['Power','12W']]},
+  gpu:     {title:'Video Card',    rows:[['Cores','5500 compute cores'],['Interface','16x PCIe'],['Base Clock','1.5GHz'],['VRAM','8GB GDDR-6'],['Power','225W']]},
+  mobo:    {title:'Motherboard',   rows:[['Power Draw','75W']]},
+  cooling: {title:'Liquid Cooling',rows:[['Power','40W']]},
+  storage: {title:'Storage',       rows:[['Drive 1','500GB NVMe SSD'],['Drive 2','3.0TB SATA HDD'],['Interface','PCIe 3.0'],['Speed','3500 MB/s r/w'],['Power','4.3W']]}
+};
+let activePopupKey = null;
+
+function showPCSpec(evt, key) {
+  evt.stopPropagation();
+  if (activePopupKey === key) { closeSpecPopup(); return; }
+  activePopupKey = key;
+  const s = specs[key];
+  document.getElementById('spec-popup-title').textContent = s.title;
+  document.getElementById('spec-popup-body').innerHTML = s.rows.map(([k,v]) =>
+    `<div><span class="spec-key">${k}: </span><span class="spec-val">${v}</span></div>`
+  ).join('');
+  const popup = document.getElementById('spec-popup');
+  const wrap  = document.getElementById('oc-svg-wrap');
+  const wRect = wrap.getBoundingClientRect();
+  const bRect = evt.currentTarget.getBoundingClientRect();
+  const top  = bRect.top - wRect.top + bRect.height + 6;
+  const left = Math.max(4, Math.min(bRect.left - wRect.left, wRect.width - 270));
+  popup.style.top  = top  + 'px';
+  popup.style.left = left + 'px';
+  popup.style.display = 'block';
+  document.querySelectorAll('.pc-hotspot').forEach(b => b.classList.remove('active'));
+  evt.currentTarget.classList.add('active');
+}
+function closeSpecPopup() {
+  document.getElementById('spec-popup').style.display = 'none';
+  activePopupKey = null;
+  document.querySelectorAll('.pc-hotspot').forEach(b => b.classList.remove('active'));
+}
+document.addEventListener('click', e => {
+  const popup = document.getElementById('spec-popup');
+  if (popup && popup.style.display !== 'none' && !popup.contains(e.target) && !e.target.classList.contains('pc-hotspot'))
+    closeSpecPopup();
+});
+
+function openBios()       { document.getElementById('bios-modal-overlay').classList.add('open'); }
+function closeBiosBtn()   { document.getElementById('bios-modal-overlay').classList.remove('open'); }
+function closeBiosOverlay(evt) { if (evt.target === document.getElementById('bios-modal-overlay')) closeBiosBtn(); }
+
+function checkOCDiagnosis() {
+  const cause = document.getElementById('cause-select').value;
+  const res   = document.getElementById('resolution-select').value;
+  const fb    = document.getElementById('oc-feedback');
+  if (!cause || !res) { fb.className='feedback error'; fb.textContent='⚠ Please select both a cause and a resolution.'; return; }
+  if (cause === 'overclocking' && res === 'lower-clock') {
+    fb.className='feedback success';
+    fb.textContent='✅ Correct! The BIOS shows the CPU running significantly faster than its rated base clock — classic overclocking instability causing the lockups. Lowering the clock speed resolves it.';
+  } else if (cause === 'overclocking') {
+    fb.className='feedback error';
+    fb.textContent='✗ You identified the cause correctly, but the resolution is wrong. How do you correct an overclocked CPU?';
+  } else {
+    fb.className='feedback error';
+    fb.textContent='✗ Not quite. Click BIOS Info and compare the CPU speed carefully. The PSU has plenty of headroom and components are compatible.';
+  }
+}
+function resetOC() {
+  document.getElementById('cause-select').value = '';
+  document.getElementById('resolution-select').value = '';
+  closeSpecPopup();
+  const fb = document.getElementById('oc-feedback');
+  fb.className='feedback'; fb.textContent='';
+}
+
+/* ══════════════════════════════════
+   PC BUILDER SIM
+══════════════════════════════════ */
+const correctBuilds = {
+  gaming:{cpu:'i7',gpu:'discrete',ram:'16ddr5',hdd:'1tssd',sound:'surround',periph:'headset'},
+  family:{cpu:'i3',gpu:'onboard', ram:'8ddr5', hdd:'500hdd',sound:'onboard', periph:'webcam'}
+};
+const componentKeys = ['cpu','gpu','ram','hdd','sound','periph'];
+
+function checkBuild(type) {
+  const correct = correctBuilds[type];
+  const p = type==='gaming'?'g':'f';
+  let score = 0;
+  componentKeys.forEach(k => {
+    const val  = document.getElementById(`sel-${p}-${k}`).value;
+    const card = document.getElementById(`${p}c-${k}`);
+    const ri   = document.getElementById(`ri-${p}-${k}`);
+    if (val === correct[k]) {
+      card.classList.add('correct'); card.classList.remove('incorrect');
+      ri.textContent='✅'; score++;
+    } else if (val) {
+      card.classList.add('incorrect'); card.classList.remove('correct');
+      ri.textContent='❌';
+    } else {
+      card.classList.remove('correct','incorrect'); ri.textContent='';
+    }
+  });
+  const scoreEl  = document.getElementById(`${type}-score`);
+  const scoreNum = document.getElementById(`${type}-score-num`);
+  const scoreMsg = document.getElementById(`${type}-score-msg`);
+  const fb       = document.getElementById(`${type}-feedback`);
+  scoreEl.style.display='flex'; scoreNum.textContent=`${score}/6`;
+  if (score===6) {
+    fb.className='feedback success'; fb.textContent=`✅ Perfect! All 6 components correct for the ${type} workstation.`;
+    scoreMsg.textContent='Perfect score!'; scoreMsg.style.color='var(--success)';
+  } else if (score>=4) {
+    fb.className='feedback info'; fb.textContent=`Almost! ${6-score} component(s) still need fixing.`;
+    scoreMsg.textContent=`${6-score} to fix`;
+  } else {
+    fb.className='feedback error'; fb.textContent=`${score}/6 correct. Review the requirements and try again.`;
+    scoreMsg.textContent='Keep trying!';
+  }
+}
+function resetBuild(type) {
+  const p = type==='gaming'?'g':'f';
+  componentKeys.forEach(k => {
+    document.getElementById(`sel-${p}-${k}`).value='';
+    const card = document.getElementById(`${p}c-${k}`);
+    if(card){card.classList.remove('correct','incorrect');}
+    const ri = document.getElementById(`ri-${p}-${k}`);
+    if(ri) ri.textContent='';
+  });
+  document.getElementById(`${type}-score`).style.display='none';
+  const fb=document.getElementById(`${type}-feedback`);
+  fb.className='feedback'; fb.textContent='';
+}
+function switchBuilder(type) {
+  document.querySelectorAll('.builder-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&type==='gaming')||(i===1&&type==='family')));
+  document.querySelectorAll('.builder-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById(`build-${type}`).classList.add('active');
+}
+</script>
+</body>
+</html>
