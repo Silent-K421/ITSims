@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linux Lab: Interactive Terminal Simulation</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--text:#1d2330;--muted:#667085;--line:#e1e4ea;--accent:#2f6fed;--ok:#1a9d5c;--codebg:#eef1f6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--panel:#1b1f29;--text:#e6e9f0;--muted:#98a2b3;--line:#2b3140;--accent:#6c9bff;--ok:#3ecf8e;--codebg:#262c3a}}
+:root[data-theme="dark"]{--bg:#12151c;--panel:#1b1f29;--text:#e6e9f0;--muted:#98a2b3;--line:#2b3140;--accent:#6c9bff;--ok:#3ecf8e;--codebg:#262c3a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:14px;height:100%;padding:14px}
+.lesson,.termwrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.lesson header{padding:14px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0 0 8px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.pc{font-size:12px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;align-items:center}
+.pc button{font:inherit;font-size:12px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:2px 8px;cursor:pointer}
+.steps{overflow-y:auto;padding:6px 16px 20px;flex:1}
+.steps h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:18px 0 6px}
+.steps p.intro{margin:0 0 6px;color:var(--muted);font-size:13px}
+.st{display:flex;gap:10px;padding:8px 10px;border-radius:8px;border:1px solid transparent;opacity:.55;margin-top:4px}
+.st .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);font-size:12px;display:grid;place-items:center;color:var(--muted)}
+.st.done{opacity:.8}.st.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.st.active{opacity:1;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.st.active .n{border-color:var(--accent);color:var(--accent)}
+code{background:var(--codebg);padding:1px 6px;border-radius:5px;font:13px ui-monospace,Menlo,Consolas,monospace}
+.fb{margin-top:6px;font-size:13px}.fb:empty{display:none}.fb.good{color:var(--ok);font-weight:600}.fb .info{font-weight:400;color:var(--text);margin-top:4px;line-height:1.45}
+.tip{margin-top:6px;padding:6px 8px;border-radius:6px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:13px}
+#inp.hid{color:transparent;caret-color:transparent;text-shadow:none}#inp.hid::selection{background:transparent}.fb.bad{color:#e5483d;background:color-mix(in srgb,#e5483d 10%,transparent);border-radius:6px;padding:6px 8px}
+.done-banner{display:none;margin:16px 0;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--ok) 14%,transparent);border:1px solid var(--ok);font-size:14px}
+.termwrap{background:#0d1117;border-color:#2b3140;position:relative}
+.tbar{background:#1c212b;color:#9aa4b5;font:12px system-ui;padding:8px 14px;display:flex;gap:6px;align-items:center}
+.tbar b{width:11px;height:11px;border-radius:50%;display:inline-block}
+.tbar span{margin-left:8px}
+#term{flex:1;overflow-y:auto;padding:12px 14px;color:#d6dbe5;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;cursor:text}
+#term .e{color:#ff7b72}#term .d{color:#79b8ff;font-weight:600}#term .g{color:#7ee787}
+.line{display:flex}
+#pr{white-space:pre;color:#7ee787}
+#inp{flex:1;background:none;border:none;outline:none;color:#fff;font:inherit;padding:0;min-width:0;caret-color:#fff}
+#nano{display:none;position:absolute;inset:34px 0 0 0;background:#0d1117;flex-direction:column;color:#d6dbe5;font:14px ui-monospace,Menlo,Consolas,monospace}
+#nano .h{background:#d6dbe5;color:#0d1117;padding:2px 10px;text-align:center}
+#nano textarea{flex:1;background:none;border:none;outline:none;color:#fff;font:inherit;padding:10px;resize:none}
+#nano .s{padding:2px 10px;min-height:22px;background:#2b3140}
+#nano .k{display:flex;gap:8px;flex-wrap:wrap;padding:6px 10px}
+#nano .k button{font:inherit;font-size:13px;background:#d6dbe5;color:#0d1117;border:none;padding:1px 8px;cursor:pointer}
+@media (max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:42% 1fr;padding:8px;gap:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="lesson">
+<header><h1>🐧 Linux Lab: Terminal Basics</h1>
+<div class="bar"><i id="bar"></i></div>
+<div class="pc"><span id="pct">0 / 0 steps</span><button id="rst">Reset lab</button></div></header>
+<div class="steps" id="steps"></div>
+</section>
+<section class="termwrap" id="tw">
+<div class="tbar"><b style="background:#ff5f56"></b><b style="background:#ffbd2e"></b><b style="background:#27c93f"></b><span>Terminal (simulated)</span></div>
+<div id="term"><div id="log"></div><div class="line"><span id="pr"></span><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="terminal input"></div></div>
+<div id="nano"><div class="h" id="nh"></div><textarea id="nt" spellcheck="false"></textarea><div class="s" id="ns"></div>
+<div class="k"><button data-k="x">^X Exit</button><button data-k="y">Y Yes</button><button data-k="n">N No</button><button data-k="Enter">↵ Enter</button></div></div>
+</section>
+</div>
+<script>
+const T=(t,re,c,h,ok)=>({t,re,c,h,ok});
+const LAB=[
+{s:'Part 1 · Navigating & creating files',i:'We’re IT people, so we verify everything. Type every command yourself: that’s how it sticks in your muscle memory.'},
+T('Let’s find out where we are. Type <code>pwd</code> (print working directory).',/^pwd$/,'pwd','It’s an abbreviation of “print working directory”.'),
+T('View the contents of this folder with <code>ls</code>.',/^ls$/,'ls','Two letters, short for “list”.'),
+T('Change directory with <code>cd</code>. Move to the Desktop: <code>cd Desktop</code>',/^cd Desktop\/?$/,'cd','cd, a space, then the folder name. Linux is case sensitive!'),
+T('Run <code>pwd</code> again to verify you moved.',/^pwd$/,'pwd','It’s the same command you used in the first step.'),
+T('Create a folder with <code>mkdir</code>: <code>mkdir trainee1</code>',/^mkdir trainee1$/,'mkdir','The command, a space, then the name of the new folder.'),
+T('That was easy, do it again: <code>mkdir trainee2</code>',/^mkdir trainee2$/,'mkdir','Same pattern as before, but with the second folder’s name.'),
+T('How do we confirm the folders were created? <code>ls</code>',/^ls$/,'ls','Which command lists what’s inside a folder?'),
+T('Enter a folder: <code>cd trainee1</code>',/^cd trainee1\/?$/,'cd','Which command moves you into a directory? Mind the space and the capitalization.'),
+{...T('Create a blank file with <code>touch &lt;your file name&gt;</code>. Pick a name of your own (no spaces) and replace the placeholder with it.',/^touch ([^\s<>-]\S*)$/,'touch','touch, a space, then ONE file name with no spaces. Make it your own!'),cap:1},
+T('Verify it was created with <code>ls</code>.',/^ls$/,'ls','List the folder contents to look for your new file.'),
+T('A blank file is no bueno. Edit it with nano: <code>nano &lt;your file name&gt;</code>. Type anything, then press <b>Ctrl+X</b>, <b>Y</b> to save, and <b>Enter</b>.',/^nano FILE$/,'nano','Open the editor with the name of YOUR file. To leave and save: Ctrl+X, then Y, then Enter.'),
+T('Verify the text was saved: <code>cat &lt;your file name&gt;</code>',/^cat FILE$/,'cat','Use the command that previews a text file, followed by your file name.'),
+{s:'Part 2 · Copying & renaming a file',i:'Your file is so good that trainee2 wants a copy.'},
+T('Copy it with <code>cp &lt;your file name&gt; ~/Desktop/trainee2</code> (cp, file to copy, destination).',/^cp FILE (~\/Desktop\/trainee2|\.\.\/trainee2|\/home\/student\/Desktop\/trainee2)\/?$/,'cp','cp needs two things after it: the file to copy, then where it should go. Double-check the path to trainee2.'),
+T('Go back one directory with <code>cd ..</code>',/^cd \.\.$/,'cd','Two dots mean “the parent directory”. Don’t forget the space after cd.'),
+T('Enter the other folder: <code>cd trainee2</code>',/^cd trainee2\/?$/,'cd','Which folder did we copy the file into?'),
+T('Run <code>ls</code> to see the copy.',/^ls$/,'ls','List the folder to look for the copy.'),
+T('This trainee wants to be extra and use a different name. Rename it with mv: <code>mv &lt;your file name&gt; &lt;new name&gt;</code>',/^mv FILE [^\s<>-]\S*$/,'mv','mv needs two things after it: the current name, then the new name.'),
+T('Check the new name worked: <code>cat &lt;new name&gt;</code>',/^cat (?!FILE$)\S+$/,'cat','Preview the file, but use its NEW name this time. The old one is gone.'),
+{s:'Part 3 · Deleting files & folders',i:'Clean up after yourself. You can’t demolish a house while you’re still inside it, so step out first.'},
+T('Return to the Desktop folder: <code>cd ..</code>',/^cd \.\.$/,'cd','Two dots take you up one level.'),
+T('Try deleting a folder the plain way: <code>rm trainee1</code> (expect an error).',/^rm trainee1$/,'rm','Try the simplest form: rm and the folder name. Linux will tell you what’s missing.',false),
+T('Directories need a flag: <code>rm -d trainee1</code>. It only works on empty ones, so expect another error.',/^rm -d trainee1$/,'rm','The flag goes between the command and the name, with spaces around it: a dash and one letter, d for “directory”.',null),
+T('Remove it recursively: <code>rm -r trainee1</code>',/^rm -r trainee1$/,'rm','Use the flag that means “recursively”: a dash and the letter r.'),
+T('Now remove the other one: <code>rm -r trainee2</code>',/^rm -r trainee2$/,'rm','Same recursive flag, different folder.'),
+T('Confirm everything is gone with <code>ls</code>.',/^ls$/,'ls','Which command lists what’s inside a folder?'),
+{s:'Part 4 · Admin power',i:'Linux has standard users and one admin account: root, the super user. We’re about to make an account for Peter Griffin. Fair warning: giving Peter unlimited power is how you end up in a four-minute brawl with the Giant Chicken that levels half of Quahog. 🐔 That’s why we use sudo only briefly: one command, then the gauntlet goes away.'},
+T('Try creating a user normally: <code>useradd Peter</code>. We get an error.',/^useradd Peter$/,'useradd','Spell the name exactly (capital P included) and don’t use sudo yet.',false),
+T('We need the infinity gauntlet temporarily: <code>sudo useradd Peter</code>. When prompted, enter the root password: <code>wethebest</code>. Nothing shows on screen as you type it. That’s normal in Linux!',/^sudo useradd Peter$/,'useradd','Put the “superuser do” command in front of the one that just failed, then type the password carefully since you can’t see it.'),
+T('Try to log in as Peter: <code>su Peter</code>. Type any password. Peter has none yet, and Linux is big on security.',/^su Peter$/,'su','su means “switch user”: su, a space, then the user name.',false),
+T('Set a password with <code>sudo passwd Peter</code> (enter one twice). Don’t use “chicken”. Ernie knows.',/^sudo passwd Peter$/,'passwd','Use sudo, then the password command, then the user’s name.'),
+T('Now switch users for real: <code>su Peter</code> and enter the password you set.',/^su Peter$/,'su','Same command as before, but this time type the password you just chose.'),
+T('Who are we now? <code>whoami</code>',/^whoami$/,'whoami','It’s a question: who am I? One word.'),
+T('Go back to your own account with <code>exit</code>.',/^exit$/,'exit','Type the word that means “leave this session”.'),
+T('Become the super user: <code>sudo su</code>. Notice the prompt changes to #.',/^(sudo su|su root)$/,'su','Combine sudo with the switch-user command. With no name given, it goes to root.'),
+T('Leave root with <code>exit</code>.',/^exit$/,'exit','Same command you used to leave Peter’s session.'),
+{s:'Part 5 · File permissions: chmod & chown',i:'Permissions come in three groups: user (owner), group and other. r = read, w = write, x = execute.'},
+T('Create a new folder: <code>mkdir perms</code>',/^mkdir perms$/,'mkdir','The command, a space, then the folder name.'),
+T('Go in: <code>cd perms</code>',/^cd perms\/?$/,'cd','Which command changes directory?'),
+T('Create a file: <code>touch file</code>',/^touch file$/,'touch','touch, a space, then the file name “file”.'),
+T('List with details: <code>ls -l</code>. Read the permissions on the left.',/^ls -l$/,'ls','ls with a flag for the “long” listing: a dash and the letter l.'),
+T('Add the execute permission for the user: <code>chmod u+x file</code>',/^chmod u\+x file$/,'chmod','Order: chmod, then who (u = user) plus a permission letter, then the file. No spaces inside the mode.'),
+T('Run <code>ls -l</code> to confirm the change.',/^ls -l$/,'ls','Long listing: ls, a space, dash, l.'),
+T('To remove a permission, use a minus instead: <code>chmod u-x file</code>',/^chmod u-x file$/,'chmod','Same as the last chmod, but swap the + for a –.'),
+T('Now the numeric way, a test favorite: <b>r=4, w=2, x=1</b>. Give everyone full permissions: <code>chmod 777 file</code>',/^chmod 777 file$/,'chmod','Three digits: user, group, other. Full permissions means adding 4+2+1 for each one.'),
+T('Check the result with <code>ls -l</code>.',/^ls -l$/,'ls','Long listing: ls, a space, dash, l.'),
+T('Read+write for the user (4+2=6) and read-only for group and others (4): <code>chmod 644 file</code>',/^chmod 644 file$/,'chmod','Three digits in the order user, group, other. Add the numbers for each group.'),
+T('Change the owner (needs admin power): <code>sudo chown Peter file</code>',/^sudo chown Peter file$/,'chown','sudo, then the “change owner” command, the new owner’s name, then the file.'),
+T('Run <code>ls -l</code> and spot the new owner.',/^ls -l$/,'ls','Long listing: ls, a space, dash, l.')
+];
+const steps=LAB.filter(x=>x.t);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let root,user,ustack,cwd,users,cur,pending,prompt,hist=[],hi=0,lerr='',tries=0,fname='',sudoOK=false;
+const dir=o=>({t:'d',ch:{},m:493,o,g:o});
+const file=(o,c)=>({t:'f',c:c||'',m:420,o,g:o});
+function init(){
+ root=dir('root');const h=root.ch.home=dir('root');root.ch.root=dir('root');
+ const s=h.ch.student=dir('student');s.ch.Desktop=dir('student');s.ch.Documents=dir('student');
+ users={student:{pw:'student'},root:{pw:'wethebest'}};user='student';ustack=[];cwd=['home','student'];cur=0;pending=null;prompt=null;fname='';tries=0;sudoOK=false;
+ $('log').innerHTML='';
+ out('Welcome to NPower (simulated Ubuntu). Follow the steps on the left. Type <b>help</b> to see supported commands.');
+ setPrompt();upd(true);
+}
+const home=()=>user=='root'?'/root':'/home/'+user;
+function pp(){const p='/'+cwd.join('/'),H=home();return p==H?'~':p.startsWith(H+'/')?'~'+p.slice(H.length):p}
+function setPrompt(){$('pr').textContent=prompt?prompt.label+' ':user+'@NPower:'+pp()+(user=='root'?'# ':'$ ');$('inp').classList.toggle('hid',!!(prompt&&prompt.hide))}
+function out(h,c){const d=document.createElement('div');if(c)d.className=c;d.innerHTML=h;$('log').appendChild(d);$('term').scrollTop=1e9}
+const err=t=>{lerr=t;out(esc(t),'e')};
+function norm(p){if(p=='~'||p.startsWith('~/'))p=home()+p.slice(1);const s=p.startsWith('/')?[]:cwd.slice();for(const x of p.split('/')){if(!x||x=='.')continue;if(x=='..')s.pop();else s.push(x)}return s}
+function get(s){let n=root;for(const x of s){if(n.t!='d'||!n.ch[x])return null;n=n.ch[x]}return n}
+const node=p=>get(norm(p));
+function split(p){const s=norm(p),name=s.pop();return{par:get(s),name}}
+function perm(n){let r=n.t=='d'?'d':'-';for(const sh of[6,3,0]){const b=n.m>>sh&7;r+=(b&4?'r':'-')+(b&2?'w':'-')+(b&1?'x':'-')}return r}
+function ask(label,hide,cb){prompt={label,hide,cb};setPrompt()}
+function finish(ok){const l=pending;pending=null;check(l,ok)}
+function exec(a,sud){
+ const c=a[0],R=sud||user=='root',args=a.slice(1).filter(x=>!x.startsWith('-')),fl=a.slice(1).filter(x=>x.startsWith('-')).join('');
+ switch(c){
+ case 'sudo':{if(!a[1]){err('usage: sudo command');return false}
+  if(user=='root'||sudoOK)return exec(a.slice(1),true);
+  let n=0;const tryPw=()=>ask('[sudo] password for '+user+':',true,pw=>{
+   if(pw==='wethebest'){sudoOK=true;const r=exec(a.slice(1),true);if(r!=='defer')finish(r)}
+   else if(++n<3){err('Sorry, try again.');tryPw()}else{err('sudo: 3 incorrect password attempts');finish(false)}});
+  tryPw();return 'defer'}
+ case 'pwd':out(esc('/'+cwd.join('/')));return true;
+ case 'whoami':out(esc(R&&sud?'root':user));return true;
+ case 'echo':out(esc(a.slice(1).join(' ')));return true;
+ case 'clear':$('log').innerHTML='';return true;
+ case 'help':out('Supported: pwd ls [-l] cd mkdir touch nano cat cp mv rm [-d|-r] su sudo useradd passwd whoami chmod chown exit clear');return true;
+ case 'ls':{const ts=args.length?args:['.'];let ok=true;ts.forEach((p,k)=>{const n=node(p);if(!n){err("ls: cannot access '"+p+"': No such file or directory");ok=false;return}
+  if(ts.length>1)out(esc(p)+':');
+  const names=n.t=='d'?Object.keys(n.ch).sort():[p],get1=nm=>n.t=='d'?n.ch[nm]:n;
+  const lab=nm=>get1(nm).t=='d'?'<span class="d">'+esc(nm)+'</span>':esc(nm);
+  if(fl.includes('l')){out('total '+names.length*4);names.forEach(nm=>{const x=get1(nm);out(perm(x)+' '+(x.t=='d'?2:1)+' '+x.o.padEnd(7)+' '+x.g.padEnd(7)+' '+String(x.t=='d'?4096:x.c.length).padStart(5)+' Nov 25 10:00 '+lab(nm))})}
+  else if(names.length)out(names.map(lab).join('  '))});return ok}
+ case 'cd':{const p=args[0]||'~',n=node(p);if(!n){err('bash: cd: '+p+': No such file or directory');return false}if(n.t!='d'){err('bash: cd: '+p+': Not a directory');return false}cwd=norm(p);return true}
+ case 'mkdir':{if(!args.length){err('mkdir: missing operand');return false}let ok=true;args.forEach(p=>{const{par,name}=split(p);if(!par||par.t!='d'){err("mkdir: cannot create directory '"+p+"': No such file or directory");ok=false}else if(par.ch[name]){err("mkdir: cannot create directory '"+p+"': File exists");ok=false}else par.ch[name]=dir(R&&sud?'root':user)});return ok}
+ case 'touch':{if(!args.length){err('touch: missing file operand');return false}args.forEach(p=>{const{par,name}=split(p);if(par&&par.t=='d'&&!par.ch[name])par.ch[name]=file(sud?'root':user)});return true}
+ case 'cat':{if(!args.length)return true;let ok=true;args.forEach(p=>{const n=node(p);if(!n){err('cat: '+p+': No such file or directory');ok=false}else if(n.t=='d'){err('cat: '+p+': Is a directory');ok=false}else if(n.c)out(esc(n.c))});return ok}
+ case 'nano':{const p=args[0];if(!p){err('nano: please give a file name');return false}const n=node(p);if(n&&n.t=='d'){err('nano: '+p+' is a directory');return false}openNano(p,n);return 'defer'}
+ case 'cp':case 'mv':{if(args.length<2){err(c+': missing destination file operand after '+(args[0]||"''"));return false}const[sp,dp]=args,sn=node(sp);
+  if(!sn){err(c+": cannot stat '"+sp+"': No such file or directory");return false}
+  if(sn.t=='d'&&c=='cp'){err('cp: -r not specified; omitting directory '+"'"+sp+"'");return false}
+  let dn=node(dp),par,name;if(dn&&dn.t=='d'){par=dn;name=norm(sp).pop()}else{({par,name}=split(dp));if(!par||par.t!='d'){err(c+": cannot move '"+sp+"' to '"+dp+"': No such file or directory");return false}}
+  par.ch[name]=c=='cp'?{...sn,o:sud?'root':user,g:sud?'root':user}:sn;
+  if(c=='mv'){const o=split(sp);if(o.par.ch[o.name]===sn&&!(o.par===par&&o.name==name))delete o.par.ch[o.name]}return true}
+ case 'rm':{if(!args.length){err('rm: missing operand');return false}let ok=true;args.forEach(p=>{const n=node(p);if(!n){err("rm: cannot remove '"+p+"': No such file or directory");ok=false;return}
+  if(n.t=='d'&&!/[rR]/.test(fl)){if(!fl.includes('d')){err("rm: cannot remove '"+p+"': Is a directory");ok=false;return}if(Object.keys(n.ch).length){err("rm: cannot remove '"+p+"': Directory not empty");ok=false;return}}
+  const s=split(p);delete s.par.ch[s.name]});return ok}
+ case 'useradd':{const n=args[0];if(!n){err('Usage: useradd [options] LOGIN');return false}if(!R){err('useradd: Permission denied.');err('useradd: cannot lock /etc/passwd; try again later.');return false}
+  if(users[n]){err("useradd: user '"+n+"' already exists");return false}users[n]={pw:null};root.ch.home.ch[n]=dir(n);if(n=='Peter')out('Peter Griffin has joined the system. 🐔 Somewhere in Quahog, a Giant Chicken senses it.');return true}
+ case 'passwd':{const t=args[0]||user;if(!users[t]){err("passwd: user '"+t+"' does not exist");return false}if(!R&&t!=user){err('passwd: You may not view or modify password information for '+t+'.');return false}
+  ask('New password:',true,p1=>ask('Retype new password:',true,p2=>{if(p1&&p1===p2){users[t].pw=p1;out('passwd: password updated successfully');finish(true)}else{err('Sorry, passwords do not match.');err('passwd: password unchanged');finish(false)}}));return 'defer'}
+ case 'su':{const t=args[0]||'root';if(!users[t]){err('su: user '+t+' does not exist or the user entry does not contain all the required fields');return false}
+  const sw=()=>{ustack.push(user);user=t;cwd=norm(home())};
+  if(R||user=='root'){sw();return true}
+  ask('Password:',true,pw=>{if(users[t].pw!==null&&pw===users[t].pw){sw();finish(true)}else{lerr='auth';out('su: Authentication failure'+(t=='Peter'?' (the Giant Chicken is guarding the door 🐔)':''),'e');finish(false)}});return 'defer'}
+ case 'exit':case 'logout':if(ustack.length){user=ustack.pop();cwd=norm(home())}else out('logout');return true;
+ case 'chmod':{const[m,p]=args;if(!m||!p){err('chmod: missing operand');return false}const n=node(p);if(!n){err("chmod: cannot access '"+p+"': No such file or directory");return false}
+  if(/^[0-7]{3}$/.test(m)){n.m=parseInt(m,8);return true}
+  const x=/^([ugoa]*)([+-])([rwx]+)$/.exec(m);if(!x){err("chmod: invalid mode: '"+m+"'");return false}
+  const who=x[1]||'a',sh={u:6,g:3,o:0};for(const w of(who=='a'?'ugo':who)){const bits=[...x[3]].reduce((s,ch)=>s|{r:4,w:2,x:1}[ch],0)<<sh[w];n.m=x[2]=='+'?n.m|bits:n.m&~bits}return true}
+ case 'chown':{const[o,p]=args;if(!o||!p){err('chown: missing operand');return false}const n=node(p);if(!n){err("chown: cannot access '"+p+"': No such file or directory");return false}
+  if(!R){err("chown: changing ownership of '"+p+"': Operation not permitted");return false}
+  const[nu,ng]=o.split(':');if(!users[nu]){err("chown: invalid user: '"+o+"'");return false}n.o=nu;if(ng)n.g=ng;return true}
+ default:err(c+': command not found');return false}
+}
+const DESC=[
+[/^sudo useradd/,'useradd','Creates a new user account. Needs admin rights, so sudo lends them for this one command.','Onboarding a new hire means creating their account, and sudo keeps that power temporary and logged.'],
+[/^useradd/,'useradd','Creates a new user account, but only an admin can do it, so a standard user gets “Permission denied”.','Seeing this error is exactly how Linux enforces least privilege: users can only do what they are allowed to.'],
+[/^sudo passwd/,'passwd','Sets or changes a user’s password.','Password resets are one of the most common help desk tickets, and new accounts need a password before anyone can log in.'],
+[/^sudo chown/,'chown','“Change owner” hands a file or folder to a different user.','When an employee leaves or a file moves between teams, you reassign ownership so the right person controls access.'],
+[/^(sudo su|su root)/,'sudo su','Runs su (switch user) with admin power, which drops you into the root account.','Handy for a long troubleshooting or maintenance session. Stay in root only as long as needed, since root can break anything.'],
+[/^su /,'su','“Switch user” logs you in as another account without logging out.','Lets you test what a user sees or reproduce their problem, which is great for troubleshooting permissions.'],
+[/^ls -l/,'ls -l','The -l flag gives a long listing: permissions, owner, group, size and date for each item.','This is how IT checks who can read, write or run a file, a key step when troubleshooting “access denied” issues.'],
+[/^ls/,'ls','Lists the files and folders in the current directory.','The first thing you run to see what is in a location, for example to confirm a log file or backup exists.'],
+[/^cd \.\./,'cd ..','Moves you up one level to the parent directory.','Quick way to back out of deep folder structures while navigating servers.'],
+[/^cd/,'cd','“Change directory” moves you into another folder.','On servers with no GUI, cd is how you get anywhere, so you will use it constantly.'],
+[/^pwd/,'pwd','“Print working directory” shows the full path of where you are.','Before you delete or edit anything, confirm where you are. It prevents costly mistakes.'],
+[/^mkdir/,'mkdir','“Make directory” creates a new folder.','Used to organize files, set up project folders and create backup locations, especially in scripts.'],
+[/^touch/,'touch','Creates a new empty file, or updates the timestamp of an existing one.','A fast way to create placeholder or test files, and to test whether a location is writable.'],
+[/^nano/,'nano','Opens a simple terminal text editor. Ctrl+X exits, and it asks whether to save.','Config files on servers are edited in the terminal, and nano is the beginner-friendly choice.'],
+[/^cat/,'cat','Prints the contents of a text file to the screen.','Quickly check a config or log file without opening an editor, which also makes it good for verifying your changes.'],
+[/^cp/,'cp','Copies a file to another location, leaving the original in place.','Back up a config file before editing it, or distribute a file to another user or folder.'],
+[/^mv/,'mv','Moves a file to a new location, or renames it when the destination is in the same place.','Used for reorganizing files and renaming logs or backups, such as adding a date to a filename.'],
+[/^rm -r/,'rm -r','Removes a folder and everything inside it, recursively.','Powerful for cleanup, but there is no recycle bin. Double-check the path before pressing Enter.'],
+[/^rm -d/,'rm -d','Removes a directory, but only if it is empty.','A safer delete for folders, because it refuses to wipe out anything that still has contents.'],
+[/^rm/,'rm','Removes (deletes) files. Plain rm refuses to delete directories.','Cleaning up old logs, temp files and test data. Linux deletes permanently, so be careful.'],
+[/^whoami/,'whoami','Prints the name of the user you are currently logged in as.','Confirms which account (and permissions) you are using, especially after su or sudo.'],
+[/^exit/,'exit','Ends the current session and returns you to the previous user, or closes the terminal.','Good security hygiene: leave root or another user’s session as soon as you are done.'],
+[/^chmod \d/,'chmod (numeric)','Sets permissions with numbers: r=4, w=2, x=1, added together for user, group and other (644 means rw-r--r--).','Numeric mode is the fastest way for admins to lock down files, and it is a favorite on the CompTIA A+ exam.'],
+[/^chmod/,'chmod','“Change mode” adds (+) or removes (-) read, write and execute permissions for the user, group or others.','Core of securing files: it makes scripts runnable and stops people from reading or changing what they should not.']
+];
+function desc(line){const d=DESC.find(x=>x[0].test(line));return d?'<div class="info"><b>'+esc(d[1])+'</b>: '+d[2]+'<br><i>Why it matters in IT:</i> '+d[3]+'</div>':''}
+const PR=['Correct!','Nice work!','Exactly right!','That’s it!','Well done!'];
+function check(line,ok){
+ const s=steps[cur];if(!s||/^(help|clear)$/.test(line))return;
+ const re=new RegExp(s.re.source.replace(/FILE/g,fname.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+ const m=re.exec(line),good=m&&(s.ok===undefined?ok:(s.ok===null||s.ok===ok)),fb=stEls[cur].querySelector('.fb');
+ if(good){if(s.cap)fname=m[1];fb.className='fb good';fb.innerHTML='✓ '+PR[cur%PR.length]+desc(line);cur++;tries=0;upd();return}
+ tries++;const w=line.split(' ').filter(x=>x!='sudo')[0];let why;
+ if(/command not found/.test(lerr))why='That command wasn’t recognized. Check your spelling and capitalization.';
+ else if(/[<>]/.test(line))why='Swap the placeholder for a real name of your own, without the angle brackets.';
+ else if(m)why='The command is right, but it didn’t finish the way we need. Read the terminal’s message carefully.';
+ else if(w==s.c)why='Right command, but something is off with the options or names. Check spacing, spelling and capitalization.';
+ else why='That’s a real command, just not the one this step is asking for.';
+ fb.className='fb bad';fb.innerHTML='✗ Not quite. '+why+'<br>💡 '+esc(s.h)+(tries>2?'<br>Compare what you typed with the code block, character by character.':'');
+ stEls[cur].scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function submit(v){
+ if(prompt){const p=prompt;prompt=null;if(!p.hide)out(esc(p.label+' '+v));setPrompt();p.cb(v);setPrompt();return}
+ out('<span class="g">'+esc($('pr').textContent)+'</span>'+esc(v));
+ const line=v.trim().replace(/\s+/g,' ');if(!line)return;hist.push(line);hi=hist.length;
+ const a=(line.match(/"[^"]*"|\S+/g)||[]).map(x=>x.replace(/^"|"$/g,''));
+ lerr='';pending=line;const r=exec(a,false);
+ if(r!=='defer'){pending=null;check(line,r)}
+ setPrompt();
+}
+/* nano */
+let nst=0,nname,nnode,norig;
+function openNano(p,n){nname=p;nnode=n;norig=n?n.c:'';nst=0;$('nh').textContent='GNU nano 7.2    '+p+(n?'':'   (New File)');$('nt').value=norig;$('nt').readOnly=false;$('ns').textContent='';$('nano').style.display='flex';$('nt').focus()}
+function nk(k,ctrl){
+ if(nst==0&&ctrl&&k=='x'){if($('nt').value===norig)return nclose(false);nst=1;$('nt').readOnly=true;$('ns').textContent='Save modified buffer? (Y/N)'}
+ else if(nst==1){k=k.toLowerCase();if(k=='y'){nst=2;$('ns').textContent='File Name to Write: '+nname+'   (press Enter)'}else if(k=='n')nclose(false);else if(k=='escape'){nst=0;$('nt').readOnly=false;$('ns').textContent=''}}
+ else if(nst==2){if(k=='Enter'){const t=$('nt').value;if(nnode)nnode.c=t;else{const{par,name}=split(nname);if(par&&par.t=='d')par.ch[name]=file(user,t)}nclose(true)}else if(k=='Escape'){nst=0;$('nt').readOnly=false;$('ns').textContent=''}}
+ $('nt').focus();
+}
+function nclose(saved){$('nano').style.display='none';if(saved)out('[ Wrote '+$('nt').value.split('\n').length+' line(s) ]');$('inp').focus();setPrompt();finish(saved)}
+$('nt').addEventListener('keydown',e=>{if(nst==0){if(e.ctrlKey&&e.key.toLowerCase()=='x'){e.preventDefault();nk('x',true)}}else{e.preventDefault();nk(e.key)}});
+document.querySelectorAll('#nano .k button').forEach(b=>b.onclick=()=>nk(b.dataset.k,b.dataset.k=='x'));
+/* lesson panel */
+const box=$('steps');let idx=0;const hdrs=[],stEls=[];
+LAB.forEach(x=>{
+ if(x.s){const h=document.createElement('div');h.dataset.first=idx;h.innerHTML='<h2>'+x.s+'</h2><p class="intro">'+x.i+'</p>';box.appendChild(h);hdrs.push(h)}
+ else{const d=document.createElement('div');d.className='st';d.innerHTML='<span class="n">'+(++idx)+'</span><div class="b"><div>'+x.t+'</div>'+(idx==23?'<div class="tip">💡 <b>Pro tip:</b> Press the <b>↑ (up arrow)</b> key in the terminal to bring back your previous command, then edit it instead of retyping. IT pros do this all day.</div>':'')+'<div class="fb"></div></div>';box.appendChild(d);stEls.push(d)}});
+box.insertAdjacentHTML('beforeend','<div class="done-banner" id="fin"><b>🎉 Lab complete!</b> You’ve practiced pwd, ls, cd, mkdir, touch, nano, cat, cp, mv, rm, su/sudo, useradd, passwd, chmod and chown. The Giant Chicken salutes you. Keep exploring in the terminal.</div>');
+function upd(first){
+ if(first)stEls.forEach(e=>{const f=e.querySelector('.fb');f.className='fb';f.textContent=''});
+ stEls.forEach((e,i)=>{e.style.display=i<=cur?'flex':'none';e.classList.toggle('done',i<cur);e.classList.toggle('active',i==cur)});
+ hdrs.forEach(h=>h.style.display=+h.dataset.first<=cur?'block':'none');
+ $('bar').style.width=cur/steps.length*100+'%';$('pct').textContent=cur+' / '+steps.length+' steps';
+ $('fin').style.display=cur>=steps.length?'block':'none';
+ const a=cur<steps.length?stEls[cur]:$('fin');
+ if(first)box.scrollTop=0;else a.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('inp').addEventListener('keydown',e=>{
+ if(e.key=='Enter'){const v=$('inp').value;$('inp').value='';submit(v)}
+ else if(e.key=='ArrowUp'&&!prompt){e.preventDefault();if(hi>0)$('inp').value=hist[--hi]}
+ else if(e.key=='ArrowDown'&&!prompt){e.preventDefault();hi=Math.min(hi+1,hist.length);$('inp').value=hist[hi]||''}
+ else if(e.key=='l'&&e.ctrlKey){e.preventDefault();$('log').innerHTML=''}
+});
+$('term').addEventListener('click',()=>{if(!getSelection().toString())$('inp').focus()});
+$('rst').onclick=init;
+init();
+</script>
+</body>
+</html>
